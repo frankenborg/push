@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRON.EXCUSE — deploy to prod</title>
+  <meta name="description" content="A one-button developer game. Press DEPLOY TO PROD. Regret it.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="franken.css">
+</head>
+<body>
+  <main class="stage">
+    <p class="eyebrow">CRON.EXCUSE</p>
+    <h1>Friday, 16:59.<br><span>Ship it?</span></h1>
+    <button class="deploy" id="deploy" type="button">DEPLOY TO PROD</button>
+    <p class="excuse" id="excuse" aria-live="polite">Press it. You know you want to.</p>
+    <dl class="stats">
+      <div><dt>Deploys</dt><dd id="s-total">0</dd></div>
+      <div><dt>Survived</dt><dd id="s-ok">0</dd></div>
+      <div><dt>Outages</dt><dd id="s-bad">0</dd></div>
+      <div><dt>Uptime</dt><dd id="s-up">100%</dd></div>
+    </dl>
+  </main>
+  <footer class="franken-foot">
+    <a class="mutate" href="https://chat.franken.live/#/seed/push">🧬 Mutate this app</a><br>
+    Built by the crowd with AI · <a href="https://github.com/frankenborg/push">source (AGPLv3)</a> · <a href="https://frankenborg.com">Frankenborg</a>
+  </footer>
+  <script src="game.js"></script>
+</body>
+</html>
