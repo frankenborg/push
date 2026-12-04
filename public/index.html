@@ -775,5 +775,105 @@
     setInterval(() => { if (!document.hidden && !busy) load(); }, 30000);
   })();
   </script>
+  <script>
+  // Elevator pitch generator: totally out of context, it builds terrible startup pitches.
+  // "Uber for houseplants, but on the blockchain." Nothing is saved; it is just for fun.
+  (() => {
+    const stage = document.querySelector('.stage');
+    if (!stage) return;
+
+    const X = [
+      'Uber', 'Tinder', 'Netflix', 'Airbnb', 'Spotify', 'Kubernetes', 'LinkedIn', 'Duolingo', 'Tamagotchi',
+      'Wikipedia', 'a group chat', 'Excel', 'a vending machine', 'Fitbit', 'a dating app', 'Git', 'a food truck', 'a cron job',
+    ];
+    const Y = [
+      'houseplants', 'cats', 'grandmas', 'left socks', 'sourdough starters', 'pigeons', 'rubber ducks', 'haunted houses',
+      'interns', 'garden gnomes', 'expired coupons', 'goats', 'printers', 'abandoned side projects', 'moon rocks',
+      'pet rocks', 'lost USB sticks', 'office chairs', 'snails', 'unread emails', 'leftover pizza', 'YAML files',
+    ];
+    const Z = [
+      'on the blockchain', 'powered by AI', 'in the metaverse', 'as a subscription', 'with NFTs', 'on Kubernetes',
+      'serverless', 'it only works on Fridays', 'with a mandatory 3 a.m. pager', 'with gamified shame',
+      'running entirely in a spreadsheet', 'deployed straight to prod', 'with zero tests', 'it requires a dongle',
+      'with a 47-step onboarding', 'it sends push notifications every minute', 'in Web4', 'with quantum DNS',
+      'it only accepts payment in coffee', 'as one microservice per user',
+    ];
+    const ROUND = ['pre-seed', 'seed', 'Series A', 'Series B', 'Series Z', 'friends-and-family', 'vibes-based'];
+    const ENDS = [
+      'Investors are calling it "a decision".',
+      'TAM: everyone. SAM: also everyone. Revenue: soon.',
+      'We are disrupting an industry nobody asked us to disrupt.',
+      'Our moat is that nobody else would build this.',
+      'The MVP is a landing page and a dream.',
+      'Profitability expected in Q5.',
+      'The founders met at a hackathon and never slept again.',
+      'Burn rate: yes.',
+    ];
+    const OPEN = ['Imagine', 'Picture this:', 'Hear me out:', 'We are building', 'Elevator pitch:', 'In one sentence:'];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+    const money = () => `$${pick([1, 2, 3, 5, 8, 12, 40, 69, 120, 420])}${pick(['K', 'M', 'M', 'B'])}`;
+
+    let last = '';
+    function makePitch() {
+      let core;
+      do { core = `${pick(X)} for ${pick(Y)}, but ${pick(Z)}`; } while (core === last);
+      last = core;
+      return { line: `${pick(OPEN)} ${core}.`, extra: `Raising ${money()} ${pick(ROUND)}. ${pick(ENDS)}` };
+    }
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('section', 'pitch');
+    box.setAttribute('aria-label', 'Startup elevator pitch generator');
+    const head = el('p', 'pitch-head', '🛗 Elevator pitch generator');
+    const sub = el('p', 'pitch-sub', 'Totally unrelated to deploys. Your next terrible startup, in one floor.');
+    const card = el('div', 'pitch-card');
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+    const line = el('p', 'pitch-line', 'Press the button. Get funded. Probably.');
+    const extra = el('p', 'pitch-extra');
+    card.append(line, extra);
+    const row = el('div', 'pitch-row');
+    const go = el('button', 'pitch-btn', '💡 Generate a pitch');
+    go.type = 'button';
+    const copy = el('button', 'pitch-copy', '📋 Copy');
+    copy.type = 'button';
+    copy.disabled = true;
+    row.append(go, copy);
+    const msg = el('p', 'pitch-msg');
+    msg.setAttribute('aria-live', 'polite');
+    box.append(head, sub, card, row, msg);
+    stage.append(box);
+
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let msgTimer = 0;
+
+    go.addEventListener('click', () => {
+      const p = makePitch();
+      line.textContent = p.line;
+      extra.textContent = p.extra;
+      copy.disabled = false;
+      go.textContent = pick(['💡 Pivot!', '💡 Pivot again', '💡 Next idea', '💡 Disrupt something else']);
+      msg.textContent = '';
+      if (!calm.matches) {
+        card.classList.remove('pop');
+        void card.offsetWidth;
+        card.classList.add('pop');
+      }
+    });
+
+    copy.addEventListener('click', async () => {
+      const text = `${line.textContent} ${extra.textContent}`.trim();
+      clearTimeout(msgTimer);
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+        await navigator.clipboard.writeText(text);
+        msg.textContent = 'Copied. Paste it into your investor deck.';
+      } catch {
+        msg.textContent = 'Could not copy. Select the pitch and copy it by hand.';
+      }
+      msgTimer = setTimeout(() => { msg.textContent = ''; }, 3500);
+    });
+  })();
+  </script>
 </body>
 </html>
