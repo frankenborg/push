@@ -45,6 +45,7 @@
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
+      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total } }));
     }, 700);
   });
   showStats();

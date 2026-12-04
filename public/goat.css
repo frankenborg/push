@@ -1,0 +1,28 @@
+/* The Goat: judges every deploy from the corner. */
+.goat { position: fixed; right: 12px; bottom: 12px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end;
+  pointer-events: none; opacity: 0; transform: translateY(30px); transition: opacity .3s, transform .3s; max-width: min(260px, 70vw); }
+.goat.show { opacity: 1; transform: none; }
+.goat-bubble { pointer-events: auto; position: relative; margin: 0 6px 10px 0; padding: 9px 12px; border-radius: 14px; background: #fff; color: #111;
+  font: 600 14px/1.35 system-ui, sans-serif; text-align: left; box-shadow: 0 8px 24px -8px rgba(0,0,0,.7); }
+.goat-bubble::after { content: ""; position: absolute; right: 22px; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); }
+.goat-mood { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c81e14; }
+.goat-body { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #262626; background: #171717; cursor: pointer;
+  font-size: 36px; line-height: 1; padding: 0; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; position: relative; }
+.goat-body:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.goat-face { display: inline-block; transform: scaleX(-1); }
+.goat-meter { position: absolute; left: 6px; right: 6px; bottom: -8px; height: 5px; border-radius: 9px; background: #333; overflow: hidden; }
+.goat-meter i { display: block; height: 100%; width: 80%; background: linear-gradient(90deg, #ff5a4f, #FFB06D, #6ee7a0); background-size: 300% 100%;
+  transition: width .4s; }
+.goat.nod .goat-face { animation: goat-nod .6s; }
+.goat.bleat .goat-face { animation: goat-bleat .5s; }
+.goat.eat .goat-face { animation: goat-eat .7s; }
+.goat.furious .goat-body { border-color: #ff5a4f; box-shadow: 0 0 18px -2px rgba(255,90,79,.7); }
+@keyframes goat-nod { 25%, 75% { transform: scaleX(-1) rotate(-14deg); } 50% { transform: scaleX(-1) rotate(8deg); } }
+@keyframes goat-bleat { 20%, 60% { transform: scaleX(-1) translateX(-4px) scale(1.15); } 40%, 80% { transform: scaleX(-1) translateX(4px) scale(1.15); } }
+@keyframes goat-eat { 0%, 100% { transform: scaleX(-1); } 20%, 60% { transform: scaleX(-1) scaleY(.8) translateY(4px); } 40%, 80% { transform: scaleX(-1) scaleY(1.1); } }
+.excuse.eaten { color: #d9b27c; font-style: italic; }
+.excuse.chomping { transition: opacity .35s, transform .35s; opacity: .15; transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) {
+  .goat, .excuse.chomping { transition: none; }
+  .goat.nod .goat-face, .goat.bleat .goat-face, .goat.eat .goat-face { animation: none; }
+}
