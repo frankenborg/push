@@ -1,0 +1,27 @@
+/* Sea shanty: after five failures in a row, the crew of the good ship Production sings */
+.shanty { margin: 22px 0 0; padding: 16px 16px 16px; border-radius: 18px; text-align: left;
+  background: linear-gradient(160deg, #0f1e2e, #141414 70%); border: 1px solid #23415c; box-shadow: 0 10px 26px -14px rgba(0,0,0,.9); }
+.shanty[hidden] { display: none; }
+.shanty-top { display: flex; align-items: center; gap: 12px; }
+.shanty-ship { flex: none; font-size: 36px; line-height: 1; display: inline-block; }
+.shanty-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7cc4ff; }
+.shanty-title { margin: 2px 0 0; font-size: 15px; font-weight: 800; color: #fff; }
+.shanty-verse { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid #FFB06D; border-radius: 4px; background: rgba(255,255,255,.03);
+  font: italic 500 15px/1.55 Georgia, "Times New Roman", serif; color: #e8eef5; }
+.shanty-verse p { margin: 0; }
+.shanty-verse p.chorus { color: #FFB06D; }
+.shanty-verse p + p { margin-top: 2px; }
+.shanty-verse p.gap { margin-top: 8px; }
+.shanty-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 12px 0 0; }
+.shanty-btn { min-height: 44px; padding: 8px 18px; border-radius: 99px; border: 1px solid #23415c; background: #0f1a24; color: #dbe9f5;
+  font: 700 14px/1 system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shanty-btn.main { border: 0; background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font-weight: 800; }
+.shanty-btn:hover { border-color: #7cc4ff; }
+.shanty-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.shanty.sing { animation: shanty-in .5s ease-out; }
+.shanty.sing .shanty-ship { animation: shanty-rock 1.6s ease-in-out 3; }
+@keyframes shanty-in { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+@keyframes shanty-rock { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .shanty.sing, .shanty.sing .shanty-ship { animation: none; }
+}
