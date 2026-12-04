@@ -62,7 +62,10 @@
     out.textContent = 'Deploying… 🚀';
     setTimeout(() => {
       // Low coffee (set by coffee.js) makes success much less likely.
-      const rate = btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE;
+      // The moon (set by moon.js) bends the odds too.
+      const moonK = Number(btn.dataset.moon);
+      const lunar = Number.isFinite(moonK) && moonK > 0 ? moonK : 1;
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE) * lunar);
       const ok = !catStomp && Math.random() < rate;
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }

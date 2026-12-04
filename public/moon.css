@@ -1,0 +1,16 @@
+/* The moon controls uptime: current moon phase and its effect on deploys */
+.moon { display: flex; align-items: center; gap: 12px; margin: -8px 0 22px; padding: 10px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #141428, #141414); border: 1px solid #2a2a44; text-align: left; }
+.moon-icon { flex: none; font-size: 30px; line-height: 1; filter: drop-shadow(0 0 8px rgba(230,230,255,.35)); }
+.moon-text { min-width: 0; }
+.moon-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #c9c3ff; }
+.moon-note { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: #ddd; }
+.moon-odds { margin: 3px 0 0; font-size: 12px; color: #999; }
+.moon-odds b { font-weight: 800; }
+.moon-odds .up { color: #6ee7a0; }
+.moon-odds .down { color: #ff8a80; }
+.moon-odds .flat { color: #ccc; }
+.moon.full { border-color: #7a1d10; box-shadow: 0 0 22px -8px rgba(255,90,79,.6); }
+.moon.full .moon-icon { animation: moon-howl 3s ease-in-out infinite; }
+@keyframes moon-howl { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .moon.full .moon-icon { animation: none; } }
