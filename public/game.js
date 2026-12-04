@@ -166,3 +166,81 @@
   });
   showStats();
 })();
+
+// Spaghetti deploy: about one in fifty deploys accidentally ships a bowl of spaghetti to production.
+// Emoji explosion from the button plus "Code quality: al dente". Preview with ?spaghetti=1 (next deploy).
+(() => {
+  const CHANCE = 1 / 50;
+  const KEY = 'cronexcuse.spaghetti';
+  const btn = document.getElementById('deploy');
+  if (!btn) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const BITS = ['🍝', '🍝', '🍝', '🍅', '🧀', '🌿', '🧄', '🍝'];
+  const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+  let force = false;
+  try { force = new URLSearchParams(location.search).get('spaghetti') === '1'; } catch { /* old browser */ }
+
+  let count = 0;
+  try { count = Math.max(0, Math.floor(Number(localStorage.getItem(KEY)) || 0)); } catch { /* private mode */ }
+
+  const toast = document.createElement('div');
+  toast.className = 'spag-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'assertive');
+  document.documentElement.append(toast);
+
+  function burst() {
+    if (calm.matches) return;
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const box = document.createElement('div');
+    box.className = 'spag-burst';
+    box.setAttribute('aria-hidden', 'true');
+    // Outside <body>, so the failure shake does not move the pasta.
+    document.documentElement.append(box);
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement('span');
+      s.textContent = pick(BITS);
+      const size = 22 + Math.random() * 26;
+      s.style.setProperty('--size', size.toFixed(0) + 'px');
+      box.append(s);
+      if (typeof s.animate !== 'function') continue;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 120 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.55;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 60;
+      const x0 = cx - size / 2, y0 = cy - size / 2;
+      const spin = Math.round(Math.random() * 720 - 360);
+      s.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.3) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x0 + dx * .8}px, ${y0 + dy * .8}px) scale(1.1) rotate(${spin * .7}deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${x0 + dx}px, ${y0 + dy + 140}px) scale(1) rotate(${spin}deg)`, opacity: 0 },
+      ], { duration: 1500 + Math.random() * 900, delay: Math.random() * 120, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(() => box.remove(), 2800);
+  }
+
+  let hideTimer = 0;
+  function serve() {
+    count++;
+    try { localStorage.setItem(KEY, String(count)); } catch { /* private mode */ }
+    toast.textContent = '';
+    const icon = document.createElement('b');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '🍝';
+    const small = document.createElement('small');
+    small.textContent = `Oops, a bowl of spaghetti was shipped to production. Bowl #${count}.`;
+    toast.append(icon, 'Code quality: al dente', small);
+    toast.classList.add('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => toast.classList.remove('show'), 3800);
+    burst();
+  }
+
+  document.addEventListener('cronexcuse:deploy', () => {
+    if (force || Math.random() < CHANCE) {
+      force = false;
+      serve();
+    }
+  });
+})();
