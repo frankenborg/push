@@ -1,0 +1,10 @@
+/* Prod weather forecast widget */
+.forecast { display: flex; align-items: center; gap: 12px; margin: -14px 0 22px; padding: 10px 14px; border-radius: 16px;
+  background: #141414; border: 1px solid #262626; text-align: left; }
+.forecast-icon { font-size: 30px; line-height: 1; flex: none; }
+.forecast-text { min-width: 0; }
+.forecast-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #FFB06D; }
+.forecast-line { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: #ddd; }
+.forecast.update { animation: forecast-pop .45s ease-out; }
+@keyframes forecast-pop { 0% { opacity: .4; transform: translateY(-4px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .forecast.update { animation: none; } }
