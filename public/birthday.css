@@ -1,0 +1,21 @@
+/* Deployathan: the button's name tag, age and birthday confetti */
+.nametag { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 10px; margin: 18px 0 0;
+  font-size: 14px; color: #bbb; }
+.nametag-name { font-weight: 800; letter-spacing: .06em; color: #FFB06D; }
+.nametag-age { font-weight: 600; color: #ddd; }
+.nametag-next { font-size: 12px; color: #888; }
+.nametag-party { flex-basis: 100%; margin: 4px 0 0; font-size: 16px; font-weight: 800; color: #FFB06D; }
+.nametag-party:empty { display: none; }
+.nametag.birthday .nametag-name { animation: nametag-cheer .8s ease-in-out 3; }
+@keyframes nametag-cheer { 0%, 100% { transform: none; } 50% { transform: scale(1.18) rotate(-3deg); } }
+.confetti { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: .95;
+  animation: confetti-fall var(--dur, 3s) linear var(--delay, 0s) forwards; }
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 0px), 110vh, 0) rotate(var(--spin, 720deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .nametag.birthday .nametag-name { animation: none; }
+}
