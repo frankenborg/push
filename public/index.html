@@ -145,6 +145,176 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Tiny office printer: prints a receipt for every deploy. Every 10th print it jams;
+  // tap it three times to unjam it. State in localStorage (cronexcuse.printer).
+  (() => {
+    const KEY = 'cronexcuse.printer';
+    const EVERY = 10;
+    const TAPS = 3;
+    const stats = document.querySelector('.stats');
+    const out = document.getElementById('excuse');
+    if (!stats) return;
+
+    let st = { attempts: 0, printed: 0, jams: 0, jammed: false, taps: TAPS, lost: 0, pending: null, last: null };
+    const okReceipt = (r) => r && typeof r === 'object' && typeof r.n === 'number' && typeof r.text === 'string';
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        ['attempts', 'printed', 'jams', 'lost'].forEach((k) => { if (typeof s[k] === 'number' && s[k] >= 0) st[k] = Math.floor(s[k]); });
+        if (typeof s.taps === 'number') st.taps = Math.max(1, Math.min(TAPS, Math.floor(s.taps)));
+        st.pending = okReceipt(s.pending) ? s.pending : null;
+        st.last = okReceipt(s.last) ? s.last : null;
+        st.jammed = !!s.jammed && !!st.pending;
+      }
+    } catch { /* fresh toner */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('section', 'printer');
+    box.setAttribute('aria-label', 'Office printer');
+    const head = el('p', 'printer-head', '🖨️ Deploy receipt printer ');
+    const count = el('span');
+    head.append(count);
+    const machine = el('button', 'printer-machine');
+    machine.type = 'button';
+    // Static drawing only (no user data).
+    machine.innerHTML = '<svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">'
+      + '<g class="printer-smoke" fill="#888"><circle cx="40" cy="6" r="5"/><circle cx="50" cy="2" r="4"/><circle cx="46" cy="10" r="3"/></g>'
+      + '<path d="M30 8h60v22H30z" fill="#e9e6dc" stroke="#555" stroke-width="2"/>'
+      + '<path d="M36 14h40M36 20h30" stroke="#bbb" stroke-width="2"/>'
+      + '<rect x="6" y="26" width="108" height="44" rx="9" fill="#d9d5ca" stroke="#555" stroke-width="2"/>'
+      + '<rect x="6" y="26" width="108" height="10" rx="5" fill="#c6c1b4"/>'
+      + '<rect x="18" y="58" width="84" height="7" rx="3" fill="#2a2a2a"/>'
+      + '<rect x="78" y="40" width="26" height="12" rx="3" fill="#3a3a3a"/>'
+      + '<circle class="printer-light" cx="16" cy="46" r="4"/>'
+      + '<rect x="26" y="43" width="12" height="6" rx="2" fill="#999"/><rect x="42" y="43" width="12" height="6" rx="2" fill="#999"/>'
+      + '<path d="M14 70h8v6h-8zM98 70h8v6h-8z" fill="#555"/>'
+      + '</svg>';
+    const slot = el('div', 'printer-slot');
+    const paper = el('div', 'printer-paper');
+    paper.hidden = true;
+    slot.append(paper);
+    const msg = el('p', 'printer-msg');
+    msg.setAttribute('role', 'status');
+    box.append(head, machine, slot, msg);
+    stats.parentNode.insertBefore(box, stats);
+
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pad = (n) => String(n).padStart(2, '0');
+    const FOOTERS = ['THANK YOU FOR YOUR OUTAGE', 'PLEASE DEPLOY AGAIN', 'NO REFUNDS. NO ROLLBACKS.', 'KEEP FOR YOUR POST-MORTEM', 'PRINTED ON 100% RECYCLED LOGS'];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    function draw(r, note) {
+      paper.textContent = '';
+      const d = new Date(r.time || Date.now());
+      const line = (t, cls) => paper.append(el('p', cls || '', t));
+      line('CRON.EXCUSE PRINT SVC', 'c');
+      line('------------------------------', 'rule');
+      line(`DEPLOY #${r.n}`);
+      line(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
+      line(r.ok ? 'STATUS: SURVIVED' : 'STATUS: OUTAGE', r.ok ? 'st-ok' : 'st-bad');
+      line('------------------------------', 'rule');
+      line(r.text);
+      line('------------------------------', 'rule');
+      if (note) line(note);
+      line(typeof r.foot === 'string' ? r.foot : 'PLEASE DEPLOY AGAIN', 'c');
+      paper.hidden = false;
+    }
+
+    function feed() {
+      paper.classList.remove('feed');
+      if (calm.matches) return;
+      void paper.offsetWidth;
+      paper.classList.add('feed');
+      box.classList.add('printing');
+      setTimeout(() => box.classList.remove('printing'), 1100);
+    }
+
+    function render() {
+      box.classList.toggle('jammed', st.jammed);
+      count.textContent = `(${st.printed} printed, ${st.jams} ${st.jams === 1 ? 'jam' : 'jams'})`;
+      machine.setAttribute('aria-label', st.jammed
+        ? `The printer is jammed. Tap it ${st.taps} more ${st.taps === 1 ? 'time' : 'times'} to unjam it.`
+        : 'Office printer. It prints a receipt for every deploy.');
+    }
+
+    function print(r, note) {
+      st.printed++;
+      st.last = r;
+      draw(r, note);
+      feed();
+    }
+
+    function receipt(detail) {
+      let text = out ? out.textContent.replace(/\s+/g, ' ').trim() : '';
+      if (!text) text = detail.ok ? 'Deployed. Somehow.' : 'Something broke.';
+      if (text.length > 180) text = text.slice(0, 177) + '…';
+      return { n: Number(detail.total) || st.attempts, ok: !!detail.ok, text, time: Date.now(), foot: pick(FOOTERS) };
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      const r = receipt(e.detail || {});
+      if (st.jammed) {
+        st.lost++;
+        msg.textContent = `Still jammed! Receipt for deploy #${r.n} eaten. Tap the printer ${st.taps}× to fix it.`;
+      } else {
+        st.attempts++;
+        if (st.attempts % EVERY === 0) {
+          st.jammed = true;
+          st.jams++;
+          st.taps = TAPS;
+          st.lost = 0;
+          st.pending = r;
+          draw(r);
+          msg.textContent = `🚨 PC LOAD LETTER. The printer jammed! Tap it ${TAPS} times to unjam.`;
+        } else {
+          print(r);
+          msg.textContent = r.ok ? 'Receipt printed. Proof that it worked once.' : 'Receipt printed. File it under "evidence".';
+        }
+      }
+      save();
+      render();
+    });
+
+    machine.addEventListener('click', () => {
+      machine.classList.remove('whack');
+      void machine.offsetWidth;
+      machine.classList.add('whack');
+      if (!st.jammed) {
+        msg.textContent = st.printed
+          ? pick(['*whirr* The printer is fine. It is plotting its next jam.', 'Toner: low. Morale: lower.', 'The printer ignores you. As printers do.'])
+          : 'Deploy something and I will print you a receipt.';
+        return;
+      }
+      st.taps--;
+      if (st.taps > 0) {
+        msg.textContent = st.taps === 2 ? '*thunk* Something moved. Tap again!' : '*THUNK* Almost there. One more!';
+      } else {
+        const r = st.pending;
+        const lost = st.lost;
+        st.jammed = false;
+        st.pending = null;
+        st.taps = TAPS;
+        st.lost = 0;
+        if (r) print(r, lost ? `(${lost} more ${lost === 1 ? 'receipt' : 'receipts'} lost in the jam)` : '');
+        msg.textContent = '✅ Unjammed! The printer coughs out your crumpled receipt.';
+      }
+      save();
+      render();
+    });
+
+    if (st.jammed && st.pending) {
+      draw(st.pending);
+      msg.textContent = `🚨 Still jammed from last time. Tap it ${st.taps}× to unjam.`;
+    } else if (st.last) {
+      draw(st.last);
+    } else {
+      msg.textContent = 'Ready. Deploy something to get a receipt.';
+    }
+    render();
+  })();
+  </script>
+  <script>
   // Office lights off: a toggle that turns the screen almost black, leaving only a flashlight
   // circle that follows the cursor or finger (or the keyboard focus). Choice saved in localStorage.
   (() => {
