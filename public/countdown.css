@@ -1,0 +1,26 @@
+/* Dramatic 3-2-1 countdown before each deploy */
+.cd { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 20px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(40,8,6,.72), rgba(5,5,5,.9)); opacity: 0; visibility: hidden;
+  transition: opacity .2s, visibility .2s; }
+.cd.show { opacity: 1; visibility: visible; }
+.cd-inner { text-align: center; max-width: 90vw; }
+.cd-num { display: block; margin: 0; font: 900 clamp(110px, 34vw, 200px)/1 system-ui, sans-serif;
+  background: linear-gradient(180deg, #FFB06D, #FF7369 60%, #c81e14); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 28px rgba(255,90,79,.55)); }
+.cd-num.lift { font-size: clamp(48px, 14vw, 88px); letter-spacing: .08em; }
+.cd-cap { margin: 10px 0 0; font: 900 clamp(20px, 6vw, 30px)/1.2 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.cd-music { margin: 12px 0 0; font: italic 600 15px/1.4 system-ui, sans-serif; color: #FFB06D; letter-spacing: .04em; }
+.cd.tick .cd-num { animation: cd-zoom .6s ease-out; }
+.cd.tick .cd-cap, .cd.tick .cd-music { animation: cd-fade .45s ease-out; }
+@keyframes cd-zoom { 0% { transform: scale(2.2); opacity: 0; } 35% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes cd-fade { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+.cd-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cd-toggle:hover { border-color: #FFB06D; }
+.cd-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.cd-toggle[aria-pressed="false"] { color: #888; }
+@media (prefers-reduced-motion: reduce) {
+  .cd { transition: none; }
+  .cd.tick .cd-num, .cd.tick .cd-cap, .cd.tick .cd-music { animation: none; }
+}
