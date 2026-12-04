@@ -145,6 +145,124 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Chaos monkey: now and then a monkey runs across the screen and swaps two stat boxes around
+  // for a few seconds, then puts them back. Only the on-screen order changes (CSS order); saved stats are untouched.
+  // Preview with ?monkey=1.
+  (() => {
+    const stats = document.querySelector('.stats');
+    if (!stats) return;
+    const SWAP_MS = 4000;
+    const RUN_MS = 2400;
+    const W = 56;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cells = () => Array.from(stats.children).filter((c) => c.tagName === 'DIV');
+    const LINES = ['Ook ook! The monkey swapped', 'Chaos engineering in progress: the monkey swapped', 'A wild monkey rearranged'];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('monkey') === '1'; } catch { /* old browser */ }
+
+    const live = document.createElement('p');
+    live.className = 'chaos-live';
+    live.setAttribute('role', 'status');
+    document.body.append(live);
+
+    let busy = false;
+
+    function visible() {
+      const r = stats.getBoundingClientRect();
+      return r.bottom > 0 && r.top < (window.innerHeight || 600) && r.width > 0;
+    }
+
+    function flip(list, change) {
+      const before = list.map((c) => c.getBoundingClientRect());
+      change();
+      if (calm.matches) return;
+      list.forEach((c, i) => {
+        if (typeof c.animate !== 'function') return;
+        const a = c.getBoundingClientRect();
+        const dx = before[i].left - a.left, dy = before[i].top - a.top;
+        if (!dx && !dy) return;
+        try {
+          c.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0px 0px' }],
+            { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        } catch { /* old browser */ }
+      });
+    }
+
+    const nameOf = (c) => { const dt = c.querySelector('dt'); return dt ? dt.textContent.trim() : 'a stat'; };
+
+    function swap() {
+      const list = cells();
+      if (list.length < 2) { busy = false; return; }
+      const i = Math.floor(Math.random() * list.length);
+      let j = Math.floor(Math.random() * (list.length - 1));
+      if (j >= i) j++;
+      const a = list[i], b = list[j];
+      flip(list, () => {
+        list.forEach((c, k) => { c.style.order = String(k); });
+        a.style.order = String(j);
+        b.style.order = String(i);
+      });
+      a.classList.add('chaos-swapped');
+      b.classList.add('chaos-swapped');
+      live.textContent = `🐒 ${pick(LINES)} ${nameOf(a)} and ${nameOf(b)}. Back in a few seconds.`;
+      setTimeout(() => {
+        const now = cells();
+        flip(now, () => now.forEach((c) => { c.style.order = ''; }));
+        a.classList.remove('chaos-swapped');
+        b.classList.remove('chaos-swapped');
+        live.textContent = '🐒 The monkey put the stats back. Probably.';
+        busy = false;
+      }, SWAP_MS);
+    }
+
+    function run() {
+      busy = true;
+      const r = stats.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth || window.innerWidth || 400;
+      const vh = window.innerHeight || 600;
+      const top = Math.max(0, Math.min(vh - W, Math.round(r.top + r.height / 2 - W / 2)));
+      const ltr = Math.random() < 0.5;
+      const m = document.createElement('div');
+      m.className = 'chaos-monkey' + (ltr ? '' : ' rtl');
+      m.setAttribute('aria-hidden', 'true');
+      const face = document.createElement('span');
+      face.className = 'chaos-face';
+      face.textContent = '🐒';
+      m.append(face);
+      m.style.top = top + 'px';
+      // Outside <body>, so the failure shake does not move the monkey.
+      document.documentElement.append(m);
+
+      if (calm.matches || typeof m.animate !== 'function') {
+        m.style.left = Math.round(r.left + r.width / 2 - W / 2) + 'px';
+        m.classList.add('still');
+        setTimeout(swap, 400);
+        setTimeout(() => m.remove(), 1900);
+        return;
+      }
+      const from = ltr ? -W - 10 : vw + 10, to = ltr ? vw + 10 : -W - 10;
+      const anim = m.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }],
+        { duration: RUN_MS, easing: 'linear', fill: 'forwards' });
+      const cx = r.left + r.width / 2 - W / 2;
+      const k = Math.max(0.1, Math.min(0.9, (cx - from) / (to - from)));
+      setTimeout(swap, Math.round(RUN_MS * k));
+      const done = () => { if (m.isConnected) m.remove(); };
+      anim.onfinish = done;
+      setTimeout(done, RUN_MS + 500);
+    }
+
+    function attempt() {
+      if (busy || document.hidden || !visible()) { setTimeout(attempt, 8000); return; }
+      run();
+      setTimeout(attempt, 45000 + Math.random() * 45000);
+    }
+
+    setTimeout(attempt, force ? 1500 : 30000 + Math.random() * 40000);
+  })();
+  </script>
+  <script>
   // Philosophy mode: when on, every deploy result is followed by a pseudo-deep philosophical question.
   // Shown in its own card under the excuse, so other features still read the original excuse.
   (() => {
