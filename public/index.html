@@ -1088,5 +1088,236 @@
     });
   })();
   </script>
+  <script>
+  // Excuse in a bottle: signed-in users throw a short excuse into the sea (shared table "bottles").
+  // Anyone can fish out a random bottle and read someone else's excuse.
+  (() => {
+    const TABLE = 'bottles';
+    const MAX = 140;
+    const SITE = 'https://push.franken.live/';
+    const REPORT = 'https://chat.franken.live/#/report?url=';
+    const stage = document.querySelector('.stage');
+    if (!stage) return;
+    const FD = window.FrankenData;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    const box = el('section', 'bottle');
+    box.id = 'excuse-in-a-bottle';
+    box.setAttribute('aria-label', 'Excuse in a bottle');
+    const head = el('p', 'bottle-head', '🍾 Excuse in a bottle');
+    const sub = el('p', 'bottle-sub', 'Throw your excuse into the sea. Fish out a stranger\u2019s. Be funny, not mean.');
+    const signin = el('button', 'bottle-btn bottle-signin', 'Sign in to throw a bottle');
+    signin.type = 'button';
+    signin.hidden = true;
+    const form = el('form', 'bottle-form');
+    form.hidden = true;
+    const lab = el('label', '', 'Your excuse');
+    lab.htmlFor = 'bottle-input';
+    const input = el('textarea', 'bottle-input');
+    input.id = 'bottle-input';
+    input.rows = 2;
+    input.maxLength = MAX;
+    input.placeholder = 'The load balancer was load-imbalanced.';
+    const row = el('div', 'bottle-row');
+    const count = el('span', 'bottle-count');
+    const throwBtn = el('button', 'bottle-btn', '🌊 Throw it into the sea');
+    throwBtn.type = 'submit';
+    row.append(count, throwBtn);
+    form.append(lab, input, row);
+
+    const sea = el('div', 'bottle-sea');
+    const waves = el('p', 'bottle-waves', '〰〰〰〰〰〰');
+    waves.setAttribute('aria-hidden', 'true');
+    const find = el('button', 'bottle-find', '🍾 Find a random bottle');
+    find.type = 'button';
+    const note = el('div', 'bottle-note');
+    note.hidden = true;
+    note.setAttribute('aria-live', 'polite');
+    const noteText = el('p', 'bottle-text');
+    const noteMeta = el('p', 'bottle-meta');
+    note.append(noteText, noteMeta);
+    sea.append(waves, find, note);
+
+    const msg = el('p', 'bottle-msg');
+    msg.setAttribute('role', 'status');
+    const mine = el('details', 'bottle-mine');
+    mine.hidden = true;
+    const mineSum = el('summary');
+    const mineList = el('ul');
+    mine.append(mineSum, mineList);
+
+    box.append(head, sub, signin, form, sea, msg, mine);
+    stage.append(box);
+
+    const setMsg = (t, err) => { msg.textContent = t || ''; msg.classList.toggle('err', !!err); };
+    if (!FD) { find.disabled = true; setMsg('The sea is closed right now. Try again later.', true); return; }
+
+    let me = null, busy = false, pool = [], poolAt = 0, lastId = null;
+
+    function updateCount() {
+      const n = clean(input.value).length;
+      count.textContent = `${n}/${MAX}`;
+      count.classList.toggle('over', n > MAX);
+      throwBtn.disabled = busy || n === 0 || n > MAX;
+    }
+    input.addEventListener('input', updateCount);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!throwBtn.disabled) { if (form.requestSubmit) form.requestSubmit(); else throwBtn.click(); }
+      }
+    });
+
+    function ago(t) {
+      const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+      if (s < 60) return 'just now';
+      const m = Math.round(s / 60);
+      if (m < 60) return `${m} min ago`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `${h} h ago`;
+      const d = Math.round(h / 24);
+      return d < 30 ? `${d} d ago` : new Date(t).toLocaleDateString();
+    }
+
+    function flyBottle(up) {
+      if (calm.matches) return;
+      const r = (up ? throwBtn : find).getBoundingClientRect();
+      const b = el('span', 'bottle-fly', '🍾');
+      b.setAttribute('aria-hidden', 'true');
+      // Outside <body>, so the failure shake does not move the bottle.
+      document.documentElement.append(b);
+      if (typeof b.animate !== 'function') { b.remove(); return; }
+      const x = r.left + r.width / 2 - 20, y = r.top - 10;
+      const frames = up
+        ? [{ transform: `translate(${x}px, ${y}px) rotate(0deg)`, opacity: 1 },
+           { transform: `translate(${x + 120}px, ${y - 160}px) rotate(400deg)`, opacity: 1, offset: .55 },
+           { transform: `translate(${x + 220}px, ${y + 40}px) rotate(720deg) scale(.4)`, opacity: 0 }]
+        : [{ transform: `translate(${x - 160}px, ${y + 30}px) rotate(-30deg) scale(.4)`, opacity: 0 },
+           { transform: `translate(${x - 60}px, ${y + 10}px) rotate(15deg)`, opacity: 1, offset: .5 },
+           { transform: `translate(${x}px, ${y}px) rotate(-10deg)`, opacity: 0 }];
+      const a = b.animate(frames, { duration: 1100, easing: 'ease-out', fill: 'forwards' });
+      a.onfinish = () => b.remove();
+      setTimeout(() => { if (b.isConnected) b.remove(); }, 1600);
+    }
+
+    function showBottle(r) {
+      noteText.textContent = '\u201c' + clean(r.excuse) + '\u201d';
+      noteMeta.textContent = '';
+      const created = Number(r.created) || Date.now();
+      noteMeta.append(el('span', '', '— ' + ((r.user && r.user.name) || 'A stranger at sea')), el('span', '', 'washed ashore ' + ago(created)));
+      const rep = el('a', '', '⚑ Report');
+      rep.href = REPORT + encodeURIComponent(SITE + '#bottle-' + r.id);
+      rep.target = '_blank';
+      rep.rel = 'noopener';
+      rep.setAttribute('aria-label', 'Report this bottle');
+      noteMeta.append(rep);
+      note.hidden = false;
+      note.classList.remove('pop');
+      void note.offsetWidth;
+      note.classList.add('pop');
+    }
+
+    async function fillPool() {
+      if (pool.length && Date.now() - poolAt < 60000) return;
+      const rows = await FD.list(TABLE, { limit: 200, order: 'newest' });
+      pool = Array.isArray(rows) ? rows : [];
+      poolAt = Date.now();
+    }
+
+    find.addEventListener('click', async () => {
+      find.disabled = true;
+      setMsg('Scanning the horizon…');
+      try {
+        await fillPool();
+        let options = pool.filter((r) => !(me && r.user && r.user.id === me.id));
+        if (options.length > 1) options = options.filter((r) => r.id !== lastId);
+        if (!options.length) {
+          note.hidden = true;
+          setMsg(pool.length ? 'Only your own bottles are out there. The sea is lonely.' : 'The sea is empty. Throw the first bottle!');
+          return;
+        }
+        const r = pick(options);
+        lastId = r.id;
+        flyBottle(false);
+        showBottle(r);
+        setMsg(pick(['A bottle washed ashore!', 'You uncork it carefully…', 'Message received. Sender unreachable.', 'It smells faintly of salt and outages.']));
+      } catch (e) {
+        setMsg('Could not reach the sea: ' + (e && e.message ? e.message : 'unknown error'), true);
+      } finally {
+        find.disabled = false;
+      }
+    });
+
+    async function loadMine() {
+      if (!me) { mine.hidden = true; return; }
+      try {
+        const rows = await FD.list(TABLE, { mine: true, limit: 50, order: 'newest' });
+        const list = Array.isArray(rows) ? rows : [];
+        mineList.textContent = '';
+        mineSum.textContent = `🍾 Your bottles at sea (${list.length})`;
+        mine.hidden = !list.length;
+        list.forEach((r) => {
+          const li = el('li');
+          li.append(el('span', '', clean(r.excuse)));
+          const del = el('button', 'bottle-del', 'Sink');
+          del.type = 'button';
+          del.setAttribute('aria-label', 'Delete this bottle');
+          del.addEventListener('click', async () => {
+            if (!window.confirm('Sink this bottle forever?')) return;
+            del.disabled = true;
+            try {
+              await FD.remove(TABLE, r.id);
+              pool = pool.filter((p) => p.id !== r.id);
+              setMsg('Bottle sunk. Glug glug.');
+              await loadMine();
+            } catch (e) {
+              del.disabled = false;
+              setMsg('Could not sink it: ' + (e && e.message ? e.message : 'unknown error'), true);
+            }
+          });
+          li.append(del);
+          mineList.append(li);
+        });
+      } catch { mine.hidden = true; }
+    }
+
+    signin.addEventListener('click', () => FD.signIn());
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const excuse = clean(input.value);
+      if (!excuse || excuse.length > MAX || busy) return;
+      busy = true;
+      updateCount();
+      setMsg('Corking the bottle…');
+      try {
+        await FD.add(TABLE, { excuse });
+        input.value = '';
+        flyBottle(true);
+        setMsg('Splash! Your excuse is drifting out to sea. 🌊');
+        poolAt = 0;
+        await loadMine();
+      } catch (err) {
+        if (err && err.status === 401) { me = null; form.hidden = true; signin.hidden = false; }
+        setMsg('Could not throw it: ' + (err && err.message ? err.message : 'unknown error'), true);
+      } finally {
+        busy = false;
+        updateCount();
+      }
+    });
+
+    (async () => {
+      try { me = await FD.me(); } catch { me = null; }
+      form.hidden = !me;
+      signin.hidden = !!me;
+      updateCount();
+      await loadMine();
+    })();
+  })();
+  </script>
 </body>
 </html>

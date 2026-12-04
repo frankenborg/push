@@ -8,6 +8,14 @@
         "story": { "type": "text", "max": 140, "required": true }
       }
     },
+    "bottles": {
+      "description": "Excuse in a bottle: short deploy excuses thrown into the sea for others to find at random (max 140 characters).",
+      "read": "public",
+      "maxRowsPerUser": 20,
+      "columns": {
+        "excuse": { "type": "text", "max": 140, "required": true }
+      }
+    },
     "streaks": {
       "description": "Each player's best failure streak (most failed deploys in a row) for the Hall of Catastrophe leaderboard.",
       "read": "public",

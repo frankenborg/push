@@ -217,3 +217,48 @@ h1 span { background: linear-gradient(90deg, #FF7369, #FFB06D); -webkit-backgrou
 @media (prefers-reduced-motion: reduce) {
   .medals.go .medals-block, .medals.go .medals-medal, .medals.go .medals-name, .medals.go .medals-why { animation: none; }
 }
+/* Excuse in a bottle: throw an excuse into the sea, find someone else's */
+.bottle { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: linear-gradient(180deg, #141414, #0f1820);
+  border: 1px solid #1f3140; text-align: left; overflow: hidden; }
+.bottle-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; text-align: center; }
+.bottle-sub { margin: 0 0 12px; font-size: 13px; color: #9ab; text-align: center; }
+.bottle-form[hidden], .bottle-signin[hidden], .bottle-mine[hidden] { display: none; }
+.bottle-form label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #ccc; }
+.bottle-input { display: block; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a3a48; background: #0b1218;
+  color: #fff; font: 500 16px/1.4 system-ui, sans-serif; resize: vertical; }
+.bottle-input:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; }
+.bottle-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 0; }
+.bottle-count { font-size: 12px; color: #889; }
+.bottle-count.over { color: #ff8a80; }
+.bottle-btn { padding: 11px 20px; min-height: 44px; border: 0; border-radius: 99px; background: linear-gradient(90deg, #FF7369, #FFB06D);
+  color: #111; font: 800 15px/1 system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bottle-btn:disabled { background: #2a2a2a; color: #777; cursor: default; }
+.bottle-btn:focus-visible, .bottle-find:focus-visible, .bottle-del:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.bottle-signin { display: block; margin: 0 auto; }
+.bottle-sea { position: relative; margin: 16px 0 0; padding: 14px 10px 10px; text-align: center;
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(120,180,220,.08) 18px 36px); border-radius: 14px; }
+.bottle-waves { margin: 0; font-size: 18px; letter-spacing: 6px; color: #4a7fa8; user-select: none; }
+.bottle-find { margin: 10px 0 14px; padding: 11px 20px; min-height: 44px; border-radius: 99px; border: 1px solid #2f5a7a;
+  background: #10202c; color: #cfe8ff; font: 800 15px/1 system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bottle-find:hover:not(:disabled) { border-color: #FFB06D; }
+.bottle-find:disabled { color: #678; cursor: progress; }
+.bottle-note { margin: 0; padding: 14px 16px; border-radius: 6px 14px 8px 12px; background: #f3e7c8; color: #3a2a12;
+  box-shadow: 0 10px 24px -12px rgba(0,0,0,.9); transform: rotate(-1deg); text-align: left; }
+.bottle-note[hidden] { display: none; }
+.bottle-note.pop { animation: bottle-unroll .5s ease-out; }
+@keyframes bottle-unroll { 0% { opacity: 0; transform: rotate(-1deg) scaleY(.2); } 100% { opacity: 1; transform: rotate(-1deg); } }
+.bottle-text { margin: 0; font: italic 600 17px/1.45 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.bottle-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; font-size: 12px; color: #6b5a3a; }
+.bottle-meta a { color: #8a3b10; }
+.bottle-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; font-weight: 600; color: #6ee7a0; text-align: center; }
+.bottle-msg.err { color: #ff8a80; }
+.bottle-mine { margin: 14px 0 0; font-size: 13px; color: #bbb; }
+.bottle-mine summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.bottle-mine ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.bottle-mine li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid #1f2a33; }
+.bottle-mine li span { min-width: 0; overflow-wrap: anywhere; }
+.bottle-del { flex: none; padding: 6px 12px; min-height: 36px; border-radius: 99px; border: 1px solid #333; background: #1a1a1a; color: #ddd;
+  font: 700 12px/1 system-ui, sans-serif; cursor: pointer; }
+.bottle-fly { position: fixed; left: 0; top: 0; z-index: 57; font-size: 40px; line-height: 1; pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+@media (prefers-reduced-motion: reduce) { .bottle-note.pop { animation: none; } }
