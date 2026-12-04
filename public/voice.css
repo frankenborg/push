@@ -1,0 +1,13 @@
+/* Voice deploy: say "deploy" to press the button */
+.voice-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.voice-toggle:hover { border-color: #FFB06D; }
+.voice-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.voice-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; }
+.voice-toggle.live { animation: voice-pulse 1.4s ease-in-out infinite; }
+@keyframes voice-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,115,105,.55); } 50% { box-shadow: 0 0 0 8px rgba(255,115,105,0); } }
+.voice-status { margin: 16px 0 0; font-size: 14px; color: #FFB06D; }
+.voice-status[hidden] { display: none; }
+.voice-status.err { color: #ff8a80; }
+@media (prefers-reduced-motion: reduce) { .voice-toggle.live { animation: none; } }
