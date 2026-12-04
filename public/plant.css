@@ -1,0 +1,37 @@
+/* The office plant: wilts unless deploys succeed; funerals when it dies */
+.plant { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.plant-head { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.plant-row { display: flex; align-items: center; gap: 14px; text-align: left; }
+.plant-pot { position: relative; flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%;
+  background: #1a1a1a; border: 1px solid #262626; }
+.plant-face { display: inline-block; font-size: 42px; line-height: 1; transform-origin: 50% 100%;
+  transition: transform .6s ease, filter .6s ease; }
+.plant-drop { position: absolute; top: -6px; left: 50%; font-size: 18px; opacity: 0; pointer-events: none; }
+.plant.watered .plant-drop { animation: plant-drip .9s ease-in; }
+@keyframes plant-drip { 0% { opacity: 0; transform: translate(-50%, -10px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 30px); } }
+.plant-info { min-width: 0; flex: 1; }
+.plant-name { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+.plant-mood { margin: 2px 0 8px; font-size: 14px; line-height: 1.35; color: #ccc; }
+.plant-meter { height: 8px; border-radius: 9px; background: #2a2a2a; overflow: hidden; }
+.plant-meter i { display: block; height: 100%; width: 100%; border-radius: 9px; background: linear-gradient(90deg, #c8a24a, #6ee7a0);
+  transition: width .5s; }
+.plant-meter.low i { background: linear-gradient(90deg, #ff5a4f, #FFB06D); }
+.plant-meta { margin: 6px 0 0; font-size: 12px; color: #888; }
+.plant-funeral { margin: 0; padding: 4px 4px 2px; text-align: center; }
+.plant-funeral[hidden], .plant-row[hidden] { display: none; }
+.plant-stone { font-size: 46px; line-height: 1.1; }
+.plant-rip { margin: 6px 0 2px; font: 700 17px/1.35 Georgia, "Times New Roman", serif; color: #e8e8e8; }
+.plant-epitaph { margin: 0 0 6px; font-size: 14px; font-style: italic; color: #bbb; }
+.plant-mourners { margin: 0 0 4px; font-size: 22px; letter-spacing: .2em; }
+.plant-eulogy { margin: 0 0 12px; font-size: 13px; color: #999; }
+.plant-replant { padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 15px/1 system-ui, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.plant-replant:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.plant.mourning { border-color: #444; background: #101010; }
+.plant.mourning .plant-mourners { animation: plant-sway 2.4s ease-in-out infinite; }
+@keyframes plant-sway { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .plant-face, .plant-meter i { transition: none; }
+  .plant.watered .plant-drop, .plant.mourning .plant-mourners { animation: none; }
+}
