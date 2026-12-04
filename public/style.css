@@ -292,3 +292,19 @@ html.monday .deploy::after { content: "💧"; position: absolute; right: 18%; to
   .monday-rain i { animation: none; top: 10px; }
   html.monday .deploy::after { animation: none; opacity: .8; }
 }
+/* Backwards progress bar: 99%… 12%… done */
+.rewind { max-width: 440px; margin: 14px auto 0; padding: 10px 14px 12px; border-radius: 14px; background: #141414;
+  border: 1px solid #262626; text-align: left; }
+.rewind[hidden] { display: none; }
+.rewind-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: 13px; }
+.rewind-cap { min-width: 0; color: #ccc; font-weight: 600; overflow-wrap: anywhere; }
+.rewind-pct { flex: none; font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #FFB06D; }
+.rewind-track { height: 12px; border-radius: 99px; background: #262626; overflow: hidden; }
+.rewind-fill { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #FF7369, #FFB06D); }
+.rewind.back .rewind-fill { background: linear-gradient(90deg, #c81e14, #ff5a4f); }
+.rewind.back .rewind-pct { color: #ff8a80; }
+.rewind.back { animation: rewind-jolt .35s ease-out; }
+.rewind.done .rewind-fill { background: linear-gradient(90deg, #3fbf78, #6ee7a0); }
+.rewind.done .rewind-pct { color: #6ee7a0; }
+@keyframes rewind-jolt { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .rewind.back { animation: none; } }

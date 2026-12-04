@@ -1376,5 +1376,113 @@
     setInterval(apply, 60000);
   })();
   </script>
+  <script>
+  // Backwards progress bar: sometimes a deploy shows a progress bar that crawls to 99%,
+  // falls back to 12%, then finishes anyway. Preview on every deploy with ?backwards=1.
+  // Lengthens the deploy wait through data-cat-ms (game.js reads it; it does not force a failure).
+  (() => {
+    const CHANCE = 1 / 3;
+    const btn = document.getElementById('deploy');
+    const out = document.getElementById('excuse');
+    if (!btn || !out) return;
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('backwards') === '1'; } catch { /* old browser */ }
+
+    const CLIMB = 1400, STALL = 600, DROP = 250, SULK = 350, FINISH = 900;
+    const T1 = CLIMB, T2 = T1 + STALL, T3 = T2 + DROP, T4 = T3 + SULK, T5 = T4 + FINISH;
+
+    const CLIMBING = ['Compiling vibes…', 'Minifying the minified…', 'Uploading to the cloud (it is raining)…', 'Bribing the load balancer…'];
+    const STALLING = ['99%… any second now…', '99%. Almost. Probably.', '99%. Waiting on one last cron job…'];
+    const DROPPING = ['Wait. Recalculating. 😬', 'Oops, that was the old progress bar.', 'Progress rolled back to a previous version.', 'The bar remembered something.'];
+    const FINISHING = ['Fine. Finishing anyway.', 'Skipping the remaining steps. What could go wrong?', 'Speedrunning the last 88%…'];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('div', 'rewind');
+    box.hidden = true;
+    const top = el('p', 'rewind-top');
+    const cap = el('span', 'rewind-cap');
+    cap.setAttribute('aria-live', 'polite');
+    const pct = el('span', 'rewind-pct', '0%');
+    pct.setAttribute('aria-hidden', 'true');
+    top.append(cap, pct);
+    const track = el('div', 'rewind-track');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', 'Deploy progress (do not trust it)');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    const fill = el('span', 'rewind-fill');
+    track.append(fill);
+    box.append(top, track);
+    out.insertAdjacentElement('afterend', box);
+
+    let raf = 0, startTimer = 0, t0 = 0, phase = -1, shown = -1;
+    const texts = [];
+
+    function value(t) {
+      if (t < T1) { const k = t / CLIMB; return 99 * (1 - Math.pow(1 - k, 2.2)); }
+      if (t < T2) return 99;
+      if (t < T3) return 99 - 87 * ((t - T2) / DROP);
+      if (t < T4) return 12;
+      if (t < T5) { const k = (t - T4) / FINISH; return 12 + 88 * k * k; }
+      return 100;
+    }
+    function phaseOf(t) { return t < T1 ? 0 : t < T2 ? 1 : t < T4 ? 2 : t < T5 ? 3 : 4; }
+
+    function frame(now) {
+      const t = now - t0;
+      const p = phaseOf(t);
+      if (p !== phase) {
+        phase = p;
+        cap.textContent = p === 4 ? 'Done. Results below. Good luck.' : texts[p];
+        box.classList.toggle('back', p === 2);
+        box.classList.toggle('done', p === 4);
+      }
+      const v = Math.max(0, Math.min(100, Math.round(value(t))));
+      if (v !== shown) {
+        shown = v;
+        fill.style.width = v + '%';
+        pct.textContent = v + '%';
+        track.setAttribute('aria-valuenow', String(v));
+      }
+      raf = p < 4 ? requestAnimationFrame(frame) : 0;
+    }
+
+    function stop() {
+      clearTimeout(startTimer);
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      box.hidden = true;
+      box.classList.remove('back', 'done');
+    }
+
+    function run() {
+      stop();
+      texts.length = 0;
+      texts.push(pick(CLIMBING), pick(STALLING), pick(DROPPING), pick(FINISHING));
+      phase = -1;
+      shown = -1;
+      fill.style.width = '0%';
+      pct.textContent = '0%';
+      box.hidden = false;
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    // Capture phase: runs after cat.js and countdown.js set their waits, before game.js reads them.
+    document.addEventListener('click', (e) => {
+      if (btn.disabled) return;
+      if (!(e.target instanceof Element) || !e.target.closest('#deploy')) return;
+      if (!force && Math.random() >= CHANCE) return;
+      const before = Number(btn.dataset.catMs) || 0;
+      btn.dataset.catMs = String(before + T5 + 150);
+      stop();
+      startTimer = setTimeout(run, before);
+    }, true);
+
+    document.addEventListener('cronexcuse:deploy', stop);
+  })();
+  </script>
 </body>
 </html>
