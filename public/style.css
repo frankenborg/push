@@ -9,6 +9,10 @@ h1 span { background: linear-gradient(90deg, #FF7369, #FFB06D); -webkit-backgrou
   transition: transform .08s, box-shadow .08s; -webkit-tap-highlight-color: transparent; }
 .deploy:active, .deploy.pressed { transform: translateY(8px); box-shadow: 0 1px 0 #6e0d07, 0 8px 20px -10px rgba(255,60,40,.6); }
 .deploy:disabled { filter: grayscale(.4); cursor: progress; }
+/* Tired button (tired.js): the label loses its enthusiasm */
+.deploy[data-tired="1"] { letter-spacing: .08em; }
+.deploy[data-tired="2"] { letter-spacing: .05em; font-weight: 800; }
+.deploy[data-tired="3"] { letter-spacing: .03em; font-weight: 700; }
 /* Nervous button: flinches away from the cursor, trembles on touch */
 .deploy { translate: var(--flee-x, 0px) var(--flee-y, 0px); transition: transform .08s, box-shadow .08s, translate .18s ease-out; }
 .deploy.nervous { animation: deploy-nervous .22s linear infinite; }
