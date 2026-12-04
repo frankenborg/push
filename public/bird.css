@@ -1,0 +1,39 @@
+/* Bird watching: tappable birds fly across the top, spotted species are logged */
+.bird-fly { position: fixed; left: 0; top: 0; z-index: 58; width: 56px; height: 56px; padding: 0; border: 0; background: transparent;
+  font-size: 38px; line-height: 56px; text-align: center; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.55)); }
+.bird-fly:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; border-radius: 50%; }
+.bird-fly .bird-face { display: inline-block; animation: bird-flap .35s ease-in-out infinite; }
+.bird-fly.ltr .bird-face { transform: scaleX(-1); }
+@keyframes bird-flap { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.bird-fly.still { animation: bird-fade 6s ease-in-out forwards; }
+.bird-fly.still .bird-face { animation: none; }
+@keyframes bird-fade { 0% { opacity: 0; } 10%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.bird-pop { position: fixed; z-index: 59; padding: 6px 12px; border-radius: 99px; background: linear-gradient(90deg, #6ee7a0, #FFB06D);
+  color: #111; font: 800 13px/1.2 system-ui, sans-serif; white-space: nowrap; pointer-events: none; transform: translateX(-50%);
+  animation: bird-pop 1.6s ease-out forwards; }
+@keyframes bird-pop { 0% { opacity: 0; translate: 0 6px; } 15% { opacity: 1; translate: 0 0; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -14px; } }
+.birds { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; text-align: left; }
+.birds-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; text-align: center; }
+.birds-sub { margin: 0 0 12px; font-size: 13px; color: #999; text-align: center; }
+.birds-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.birds-item { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; background: #1a1a1a; border: 1px solid #262626; }
+.birds-item.unseen { opacity: .55; }
+.birds-item.unseen .birds-icon { filter: grayscale(1) brightness(.4); }
+.birds-item.fresh { border-color: #6ee7a0; animation: bird-new .7s ease-out; }
+@keyframes bird-new { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+.birds-icon { flex: none; font-size: 26px; line-height: 1; }
+.birds-info { min-width: 0; }
+.birds-name { margin: 0; font-size: 14px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.birds-meta { margin: 1px 0 0; font-size: 12px; color: #999; }
+.birds-quip { margin: 1px 0 0; font-size: 11px; font-style: italic; color: #8fae98; }
+.birds-quip:empty { display: none; }
+.birds-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: #6ee7a0; text-align: center; }
+.birds-reset { display: block; margin: 8px auto 0; padding: 8px 16px; min-height: 44px; border-radius: 99px; border: 1px solid #333;
+  background: #1a1a1a; color: #ddd; font: 700 13px/1 system-ui, sans-serif; cursor: pointer; }
+.birds-reset:hover:not(:disabled) { border-color: #FFB06D; }
+.birds-reset:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.birds-reset:disabled { color: #666; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .bird-fly .bird-face, .bird-pop, .birds-item.fresh { animation: none; }
+}
