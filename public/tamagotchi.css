@@ -1,0 +1,55 @@
+/* Tamagotchi server: a tiny pixel pet that eats deploys */
+.tama { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.tama-head { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.tama-row { display: flex; align-items: center; gap: 16px; text-align: left; }
+.tama-screen { flex: none; display: grid; place-items: center; width: 104px; height: 112px; border-radius: 22px 22px 26px 26px;
+  background: radial-gradient(circle at 50% 40%, #232323, #161616); border: 2px solid #2e2e2e; }
+.tama-pet { display: grid; grid-template-columns: repeat(14, 6px); grid-template-rows: repeat(14, 6px); image-rendering: pixelated; }
+.tama-pet.bob { animation: tama-bob 1.6s steps(2) infinite; }
+.tama-pet.eat { animation: tama-eat .5s steps(2) 2; }
+.tama-pet.cry { animation: tama-cry .4s steps(2) 3; }
+@keyframes tama-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes tama-eat { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.08, .9); } }
+@keyframes tama-cry { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+.px { width: 6px; height: 6px; }
+.px-k { background: #2b2f33; }
+.px-g { background: #9aa0a6; }
+.px-d { background: #6b7178; }
+.px-s { background: #1d3b2a; }
+.px-f { background: #b8f5c8; }
+.px-l { background: #6ee7a0; }
+.px-o { background: #444; }
+.tama.sad .px-s { background: #1a2a44; }
+.tama.sad .px-f { background: #a9c8ff; }
+.tama.hungry .px-l { background: #FFB06D; }
+.tama.crashed .px-s { background: #3a0d0a; }
+.tama.crashed .px-f { background: #ff8a80; }
+.tama.crashed .px-l, .tama.sad .px-l { background: #ff5a4f; }
+.tama .px-l { animation: tama-led 1s steps(1) infinite; }
+@keyframes tama-led { 50% { opacity: .35; } }
+.tama-info { min-width: 0; flex: 1; }
+.tama-namerow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tama-name { margin: 0; font-size: 16px; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+.tama-edit { min-width: 36px; min-height: 36px; padding: 0 8px; border-radius: 10px; border: 1px solid #333; background: #1a1a1a;
+  color: #ddd; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tama-edit:hover { border-color: #FFB06D; }
+.tama-edit:focus-visible, .tama-form button:focus-visible, .tama-form input:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; }
+.tama-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tama-form[hidden] { display: none; }
+.tama-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tama-form input { flex: 1; min-width: 120px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid #333;
+  background: #0f0f0f; color: #fff; font: 600 15px/1.2 system-ui, sans-serif; }
+.tama-form button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 0; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+.tama-save { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; }
+.tama-cancel { background: #2a2a2a; color: #ddd; }
+.tama-mood { margin: 4px 0 8px; font-size: 14px; line-height: 1.35; color: #ccc; }
+.tama-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 12px; color: #999; }
+.tama-bar span { flex: none; width: 74px; }
+.tama-meter { flex: 1; height: 8px; border-radius: 9px; background: #2a2a2a; overflow: hidden; }
+.tama-meter i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #c8a24a, #6ee7a0); transition: width .5s; }
+.tama-meter.low i { background: linear-gradient(90deg, #ff5a4f, #FFB06D); }
+.tama-meta { margin: 8px 0 0; font-size: 12px; color: #888; }
+@media (prefers-reduced-motion: reduce) {
+  .tama-pet.bob, .tama-pet.eat, .tama-pet.cry, .tama .px-l { animation: none; }
+  .tama-meter i { transition: none; }
+}
