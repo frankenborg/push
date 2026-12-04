@@ -1,0 +1,37 @@
+/* Coffee meter: drains per deploy, low coffee hurts the success rate, brew to refill */
+.coffee { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.coffee-head { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.coffee-row { display: flex; align-items: center; gap: 14px; text-align: left; }
+.coffee-mugwrap { position: relative; flex: none; width: 64px; height: 74px; padding-top: 14px; }
+.coffee-mug { position: relative; width: 50px; height: 56px; border: 3px solid #ddd; border-top: 0; border-radius: 0 0 14px 14px;
+  overflow: hidden; background: #1a1a1a; }
+.coffee-mugwrap::after { content: ""; position: absolute; right: 0; top: 26px; width: 12px; height: 22px; border: 3px solid #ddd;
+  border-left: 0; border-radius: 0 10px 10px 0; }
+.coffee-liquid { position: absolute; left: 0; right: 0; bottom: 0; height: var(--coffee, 100%);
+  background: linear-gradient(180deg, #c58a4e 0 4px, #6b3f1d 4px, #3d220e); transition: height .5s ease-out; }
+.coffee-mug.low .coffee-liquid { background: linear-gradient(180deg, #a07040 0 3px, #5a3418 3px, #2e190a); }
+.coffee-steam { position: absolute; top: 0; left: 6px; display: flex; gap: 6px; opacity: 0; pointer-events: none; }
+.coffee-steam i { display: block; width: 4px; height: 14px; border-radius: 4px; background: rgba(255,255,255,.35); }
+.coffee.brewing .coffee-steam, .coffee.fresh .coffee-steam { opacity: 1; }
+.coffee.brewing .coffee-steam i { animation: coffee-steam 1.2s ease-in-out infinite; }
+.coffee.brewing .coffee-steam i:nth-child(2) { animation-delay: .3s; }
+.coffee.brewing .coffee-steam i:nth-child(3) { animation-delay: .6s; }
+@keyframes coffee-steam { 0% { transform: translateY(6px) scaleY(.6); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-8px) scaleY(1.1); opacity: 0; } }
+.coffee.brewing .coffee-liquid { transition: height 5s linear; }
+.coffee-info { min-width: 0; flex: 1; }
+.coffee-level { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+.coffee-mood { margin: 2px 0 8px; font-size: 14px; line-height: 1.35; color: #ccc; }
+.coffee-meter { height: 8px; border-radius: 9px; background: #2a2a2a; overflow: hidden; }
+.coffee-meter i { display: block; height: 100%; width: 100%; border-radius: 9px; background: linear-gradient(90deg, #8a5a2b, #FFB06D);
+  transition: width .5s; }
+.coffee-meter.low i { background: linear-gradient(90deg, #ff5a4f, #c81e14); }
+.coffee-brew { margin: 14px 0 0; padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.coffee-brew:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.coffee-brew:disabled { background: #2a2a2a; color: #999; cursor: progress; }
+.coffee.low-alert { border-color: #7a1d10; }
+@media (prefers-reduced-motion: reduce) {
+  .coffee-liquid, .coffee-meter i, .coffee.brewing .coffee-liquid { transition: none; }
+  .coffee.brewing .coffee-steam i { animation: none; }
+}

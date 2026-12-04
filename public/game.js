@@ -61,7 +61,9 @@
     out.className = 'excuse wait';
     out.textContent = 'Deploying… 🚀';
     setTimeout(() => {
-      const ok = !catStomp && Math.random() < SUCCESS_RATE;
+      // Low coffee (set by coffee.js) makes success much less likely.
+      const rate = btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE;
+      const ok = !catStomp && Math.random() < rate;
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
