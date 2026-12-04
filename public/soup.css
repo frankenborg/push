@@ -1,0 +1,10 @@
+/* Soup of the day: unrelated. Daily. Unexplained. */
+.soup { display: flex; align-items: center; gap: 14px; width: min(560px, 92vw); margin: 40px auto 0; padding: 14px 16px;
+  border-radius: 16px; background: #141414; border: 1px dashed #3a2a1c; text-align: left; }
+.soup-icon { flex: none; font-size: 34px; line-height: 1; }
+.soup-text { min-width: 0; }
+.soup-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #FFB06D; }
+.soup-name { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: #fff; }
+.soup-note { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: #ccc; }
+.soup-why { margin: 6px 0 0; font-size: 12px; font-style: italic; color: #888; }
+.soup + .franken-foot { margin-top: 20px; }
