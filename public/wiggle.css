@@ -1,0 +1,29 @@
+/* Celebration wiggle: every 25th success the page wiggles and the footer dances.
+   Uses the individual rotate/translate/scale properties so existing transforms (shake, animations) are untouched. */
+html.wiggle-party .stage { animation: wiggle-page 1.4s ease-in-out; transform-origin: 50% 30%; }
+html.wiggle-party .soup { animation: wiggle-page 1.4s ease-in-out .1s; }
+html.wiggle-party .franken-foot { animation: wiggle-foot 1.6s ease-in-out; transform-origin: 50% 100%; }
+@keyframes wiggle-page {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  15% { rotate: -2deg; scale: 1.02; }
+  30% { rotate: 2deg; }
+  45% { rotate: -1.5deg; scale: 1.01; }
+  60% { rotate: 1.5deg; }
+  75% { rotate: -.6deg; }
+  90% { rotate: .4deg; }
+}
+@keyframes wiggle-foot {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  12% { rotate: -3deg; translate: -6px -4px; }
+  25% { rotate: 3deg; translate: 6px 0; }
+  37% { rotate: -3deg; translate: -6px -4px; }
+  50% { rotate: 3deg; translate: 6px 0; }
+  62% { rotate: -2deg; translate: -4px -3px; }
+  75% { rotate: 2deg; translate: 4px 0; }
+  88% { rotate: -1deg; translate: 0 -2px; }
+}
+.wiggle-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html.wiggle-party .stage, html.wiggle-party .soup, html.wiggle-party .franken-foot { animation: none; }
+}
