@@ -1,0 +1,21 @@
+/* Deploy horoscope: daily star-sign predictions for developers */
+.horoscope { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; text-align: left; }
+.horo-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; text-align: center; }
+.horo-day { margin: 0 0 12px; font-size: 13px; font-style: italic; color: #999; text-align: center; }
+.horo-pick { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; font-size: 14px; color: #ccc; }
+.horo-select { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid #333; background: #1a1a1a; color: #fff;
+  font: 600 15px/1.2 system-ui, sans-serif; cursor: pointer; }
+.horo-select:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; }
+.horo-card { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border-radius: 14px;
+  background: linear-gradient(135deg, #1d1420, #1a1a1a); border: 1px solid #2e2433; }
+.horo-glyph { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; font-size: 28px;
+  background: radial-gradient(circle at 35% 30%, #3a2a4a, #1a1020); box-shadow: 0 0 18px -4px rgba(215,155,255,.5); }
+.horo-body { min-width: 0; }
+.horo-sign { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+.horo-trait { margin: 0 0 6px; font-size: 12px; color: #a98fc0; }
+.horo-text { margin: 0; font-size: 15px; line-height: 1.45; color: #e6e6e6; }
+.horo-lucky { margin: 10px 0 0; font-size: 12px; color: #999; }
+.horo-lucky b { color: #FFB06D; font-weight: 700; }
+.horo-card.reveal { animation: horo-reveal .5s ease-out; }
+@keyframes horo-reveal { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .horo-card.reveal { animation: none; } }
