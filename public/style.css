@@ -262,3 +262,33 @@ h1 span { background: linear-gradient(90deg, #FF7369, #FFB06D); -webkit-backgrou
 .bottle-fly { position: fixed; left: 0; top: 0; z-index: 57; font-size: 40px; line-height: 1; pointer-events: none;
   filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
 @media (prefers-reduced-motion: reduce) { .bottle-note.pop { animation: none; } }
+/* Monday mode: the button is 30% bigger, a bit sad, with a Monday rain cloud above it */
+.monday-cloud { position: relative; width: max-content; max-width: 92vw; margin: 0 auto 10px; padding: 0 0 34px; pointer-events: none; }
+.monday-cloud[hidden] { display: none; }
+.monday-puff { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px 12px;
+  border-radius: 999px; background: linear-gradient(180deg, #8a94a3, #5d6673); color: #f1f4f8;
+  font: 900 18px/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 10px 22px -10px rgba(0,0,0,.9), inset 0 -4px 0 rgba(0,0,0,.18); }
+.monday-puff::before, .monday-puff::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; background: #7d8796; }
+.monday-puff::before { width: 46px; height: 46px; left: 14px; top: -20px; }
+.monday-puff::after { width: 34px; height: 34px; right: 18px; top: -14px; }
+.monday-puff span { font-size: 20px; letter-spacing: 0; }
+.monday-rain { position: absolute; left: 12%; right: 12%; top: 38px; height: 40px; overflow: hidden; }
+.monday-rain i { position: absolute; top: -12px; left: var(--x, 50%); width: 2px; height: 11px; border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #8fc4ff); opacity: .85;
+  animation: monday-drop var(--d, .9s) linear var(--delay, 0s) infinite; }
+@keyframes monday-drop { from { transform: translateY(0); } to { transform: translateY(46px); opacity: .2; } }
+html.monday .deploy { position: relative; height: 125px; font-size: 29px;
+  width: min(130%, 96vw); margin-left: calc((100% - min(130%, 96vw)) / 2);
+  background: linear-gradient(180deg, #c9625c, #8e2a24); filter: saturate(.7);
+  box-shadow: 0 9px 0 #4e1410, 0 20px 40px -10px rgba(90,120,170,.55); }
+html.monday .deploy:active, html.monday .deploy.pressed { box-shadow: 0 1px 0 #4e1410, 0 8px 20px -10px rgba(90,120,170,.55); }
+html.monday .deploy::after { content: "💧"; position: absolute; right: 18%; top: 54%; font-size: 18px; line-height: 1;
+  pointer-events: none; animation: monday-tear 2.6s ease-in infinite; }
+@keyframes monday-tear { 0%, 30% { transform: translateY(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+.monday-sigh { margin: 0 0 12px; font-size: 13px; font-style: italic; color: #9aa6b6; }
+.monday-sigh[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .monday-rain i { animation: none; top: 10px; }
+  html.monday .deploy::after { animation: none; opacity: .8; }
+}

@@ -1319,5 +1319,62 @@
     })();
   })();
   </script>
+  <script>
+  // Monday mode: on Mondays the DEPLOY button is 30% bigger and a little sad,
+  // with a "Monday" rain cloud above it. Preview on any day with ?monday=1.
+  (() => {
+    const btn = document.getElementById('deploy');
+    if (!btn || !btn.parentNode) return;
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('monday') === '1'; } catch { /* old browser */ }
+
+    const SIGHS = [
+      'It is Monday. Even the button needs a coffee.',
+      'Monday: the button got bigger. So did the backlog.',
+      'The button is huge today. Its motivation is not.',
+      'Weekend deploy alerts: 47 unread. Happy Monday.',
+    ];
+
+    const cloud = document.createElement('div');
+    cloud.className = 'monday-cloud';
+    cloud.setAttribute('role', 'img');
+    cloud.setAttribute('aria-label', 'A grey Monday rain cloud is raining on the deploy button');
+    cloud.hidden = true;
+    const puff = document.createElement('div');
+    puff.className = 'monday-puff';
+    puff.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('span');
+    icon.textContent = '🌧️';
+    puff.append(icon, 'Monday');
+    const rain = document.createElement('div');
+    rain.className = 'monday-rain';
+    rain.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 14; i++) {
+      const d = document.createElement('i');
+      d.style.setProperty('--x', Math.round(3 + (94 / 14) * i + Math.random() * 4) + '%');
+      d.style.setProperty('--d', (0.7 + Math.random() * 0.5).toFixed(2) + 's');
+      d.style.setProperty('--delay', (-Math.random()).toFixed(2) + 's');
+      rain.append(d);
+    }
+    cloud.append(puff, rain);
+    btn.parentNode.insertBefore(cloud, btn);
+
+    const sigh = document.createElement('p');
+    sigh.className = 'monday-sigh';
+    sigh.hidden = true;
+    sigh.textContent = SIGHS[Math.floor(Math.random() * SIGHS.length)];
+    btn.parentNode.insertBefore(sigh, btn);
+
+    function apply() {
+      const on = force || new Date().getDay() === 1;
+      document.documentElement.classList.toggle('monday', on);
+      cloud.hidden = !on;
+      sigh.hidden = !on;
+    }
+
+    apply();
+    setInterval(apply, 60000);
+  })();
+  </script>
 </body>
 </html>
