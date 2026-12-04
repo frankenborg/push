@@ -1,0 +1,8 @@
+/* Gravity: stats boxes fall and bounce on failed deploys, then climb back up */
+.gravity-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gravity-toggle:hover { border-color: #FFB06D; }
+.gravity-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.gravity-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; }
+.stats div.gravity-falling { position: relative; z-index: 45; will-change: transform; box-shadow: 0 10px 24px -10px rgba(0,0,0,.9); }
