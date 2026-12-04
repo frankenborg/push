@@ -1,0 +1,7 @@
+/* Banana for scale: sits in the Uptime stat, sized by the uptime percentage */
+.stats .banana-cell { position: relative; }
+.banana-wrap { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.banana { display: inline-block; font-size: var(--banana, 30px); line-height: 1; transform: rotate(-18deg);
+  transition: font-size .5s cubic-bezier(.34,1.56,.64,1); }
+.banana-cap { margin: 4px 0 0; font-size: 10px; color: #888; letter-spacing: .06em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .banana { transition: none; } }
