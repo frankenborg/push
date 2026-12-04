@@ -1,0 +1,17 @@
+/* Motivational poster: classic office-wall style, rotating slogans */
+.poster { margin: 30px auto 0; max-width: 420px; padding: 14px; background: #050505; border: 1px solid #2a2a2a; border-radius: 6px;
+  box-shadow: 0 0 0 6px #1b1b1b, 0 18px 40px -16px rgba(0,0,0,.9); }
+.poster-frame { padding: 14px 14px 18px; background: #000; border: 1px solid #333; text-align: center; }
+.poster-art { display: grid; place-items: center; height: 120px; margin: 0 0 14px; border: 2px solid #ddd;
+  background: radial-gradient(ellipse at 50% 40%, #3a2416, #120a06 75%); font-size: 64px; line-height: 1; }
+.poster-title { margin: 0; font: 400 clamp(22px, 6vw, 30px)/1.15 Georgia, "Times New Roman", serif; letter-spacing: .22em;
+  text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.poster-line { margin: 8px 0 0; font: italic 400 15px/1.45 Georgia, "Times New Roman", serif; color: #cfcfcf; }
+.poster-controls { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.poster-btn { min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1px solid #333; background: #1a1a1a; color: #ddd;
+  font: 700 14px/1 system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.poster-btn:hover { border-color: #FFB06D; }
+.poster-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.poster-frame.flip { animation: poster-flip .5s ease-out; }
+@keyframes poster-flip { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .poster-frame.flip { animation: none; } }
