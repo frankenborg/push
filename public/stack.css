@@ -1,0 +1,38 @@
+/* About our stack: the proud (fictional) Spaghetti++ language panel */
+.stack { margin: 30px 0 0; border-radius: 18px; background: #141414; border: 1px solid #262626; text-align: left; overflow: hidden; }
+.stack > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 16px; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; -webkit-tap-highlight-color: transparent; }
+.stack > summary::-webkit-details-marker { display: none; }
+.stack > summary::after { content: "▾"; margin-left: auto; font-size: 16px; color: #888; transition: transform .2s; }
+.stack[open] > summary::after { transform: rotate(180deg); }
+.stack > summary:focus-visible { outline: 3px solid #FFB06D; outline-offset: -3px; border-radius: 18px; }
+.stack-body { padding: 0 16px 18px; }
+.stack-logo { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.stack-logo-icon { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; font-size: 32px;
+  background: linear-gradient(135deg, #3a1f12, #1a1a1a); border: 1px solid #4a3418; }
+.stack-name { margin: 0; font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #FF7369, #FFB06D);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stack-tag { margin: 2px 0 0; font-size: 13px; font-style: italic; color: #aaa; }
+.stack-intro { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: #ddd; }
+.stack h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ff8a80; }
+.stack-features { margin: 0; padding: 0; list-style: none; }
+.stack-features li { padding: 8px 10px; border-radius: 10px; background: #1a1a1a; border: 1px solid #262626; font-size: 14px; line-height: 1.4; color: #ddd; }
+.stack-features li + li { margin-top: 6px; }
+.stack-features b { color: #fff; }
+.stack-code { margin: 0; padding: 12px; border-radius: 10px; background: #0d0d0d; border: 1px solid #262626; overflow-x: auto;
+  font: 500 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #6ee7a0; white-space: pre; }
+.stack-bench { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.stack-bench dt { color: #999; }
+.stack-bench dd { margin: 0; color: #eee; font-weight: 600; }
+.stack-user { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px;
+  background: linear-gradient(135deg, #2a1a10, #1a1a1a); border: 1px solid #4a3418; }
+.stack-user-face { flex: none; font-size: 36px; line-height: 1; }
+.stack-user-name { margin: 0; font-weight: 800; color: #FFB06D; }
+.stack-user-bio { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: #ccc; }
+.stack-quote { margin: 8px 0 0; font-size: 14px; font-style: italic; color: #fff; min-height: 1.4em; }
+.stack-btn { margin: 12px 0 0; padding: 10px 18px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 14px/1 system-ui, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.stack-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.stack-foot { margin: 14px 0 0; font-size: 12px; color: #777; }
+@media (prefers-reduced-motion: reduce) { .stack > summary::after { transition: none; } }
