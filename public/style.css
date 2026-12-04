@@ -49,3 +49,17 @@ h1 span { background: linear-gradient(90deg, #FF7369, #FFB06D); -webkit-backgrou
   .spag-burst { display: none; }
   .spag-toast { transition: none; transform: translate(-50%, -50%); }
 }
+/* Office lights off: near-black screen with a flashlight circle that follows the cursor or finger */
+.lights-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lights-toggle:hover { border-color: #FFB06D; }
+.lights-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.lights-toggle[aria-pressed="true"] { position: relative; z-index: 91; background: #1c1608; color: #ffe8a8; border-color: #6b5420;
+  box-shadow: 0 0 14px -2px rgba(255,220,120,.45); }
+.lights-dark { position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  --lx: 50vw; --ly: 50vh; --lr: 130px;
+  background: radial-gradient(circle var(--lr) at var(--lx) var(--ly),
+    rgba(255,240,200,.04) 0%, rgba(0,0,0,.05) 55%, rgba(0,0,0,.75) 85%, rgba(0,0,0,.965) 100%); }
+.lights-dark[hidden] { display: none; }
+@media (max-width: 480px) { .lights-dark { --lr: 110px; } }

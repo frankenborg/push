@@ -145,6 +145,81 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Office lights off: a toggle that turns the screen almost black, leaving only a flashlight
+  // circle that follows the cursor or finger (or the keyboard focus). Choice saved in localStorage.
+  (() => {
+    const KEY = 'cronexcuse.lights';
+    let on = false;
+    try { on = localStorage.getItem(KEY) === 'off'; } catch { /* private mode */ }
+
+    const dark = document.createElement('div');
+    dark.className = 'lights-dark';
+    dark.setAttribute('aria-hidden', 'true');
+    dark.hidden = true;
+    // Outside <body>, so the failure shake does not move the darkness.
+    document.documentElement.append(dark);
+
+    let x = 0, y = 0, raf = 0, placed = false;
+    function paint() {
+      raf = 0;
+      dark.style.setProperty('--lx', Math.round(x) + 'px');
+      dark.style.setProperty('--ly', Math.round(y) + 'px');
+    }
+    function aim(nx, ny) {
+      x = nx; y = ny; placed = true;
+      if (on && !raf) raf = requestAnimationFrame(paint);
+    }
+    function aimAt(elm) {
+      if (!elm || !elm.getBoundingClientRect) return;
+      const r = elm.getBoundingClientRect();
+      aim(r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    document.addEventListener('pointermove', (e) => aim(e.clientX, e.clientY), { passive: true });
+    document.addEventListener('pointerdown', (e) => aim(e.clientX, e.clientY), { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (t) aim(t.clientX, t.clientY);
+    }, { passive: true });
+    document.addEventListener('focusin', (e) => {
+      let kb = true;
+      try { kb = e.target instanceof Element && e.target.matches(':focus-visible'); } catch { /* old browser */ }
+      if (on && kb) aimAt(e.target);
+    });
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'lights-toggle';
+
+    function apply() {
+      dark.hidden = !on;
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? '💡 Lights back on' : '🔦 Office lights off';
+      toggle.setAttribute('aria-label', on
+        ? 'Office lights are off: only a flashlight follows your cursor or finger. Tap to turn the lights back on.'
+        : 'Turn the office lights off: dark screen with a flashlight that follows your cursor or finger');
+      if (on) {
+        if (!placed) aimAt(document.getElementById('deploy'));
+        paint();
+      }
+    }
+
+    toggle.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? 'off' : 'on'); } catch { /* private mode */ }
+      if (on) aimAt(toggle);
+      apply();
+    });
+
+    const stage = document.querySelector('.stage') || document.body;
+    const after = stage.querySelector('.board-toggle') || stage.querySelector('.corp-toggle') || stage.querySelector('.cd-toggle');
+    if (after) after.insertAdjacentElement('afterend', toggle);
+    else stage.insertBefore(toggle, stage.firstChild);
+
+    apply();
+  })();
+  </script>
+  <script>
   // Hall of Shame: signed-in users post their worst real-life deploy story in one sentence (max 140 chars).
   // Shared via FrankenData table "shame". Shows the latest 30, each with a report link.
   (() => {
