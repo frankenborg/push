@@ -145,6 +145,7 @@
       const god = btn.dataset.god === '1';
       const ok = god || (!catStomp && Math.random() < rate);
       stats.total++; ok ? stats.ok++ : stats.bad++;
+      stats.last = ok ? 'ok' : 'bad';
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();

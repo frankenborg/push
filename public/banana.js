@@ -40,5 +40,6 @@
   }
 
   document.addEventListener('cronexcuse:deploy', render);
+  document.addEventListener('cronexcuse:rollback', render);
   render();
 })();
