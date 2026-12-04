@@ -16,6 +16,12 @@
     '🔥 Prod deleted. Good news: no more bugs.',
     '🔥 The server is fine. The building is on fire.',
   ];
+  const CAT = [
+    '🐈 Cat on keyboard. Commit message: "kkkkkkkkkkkkkkkk". Merged to main.',
+    '🐈 Cat on keyboard. It sat on the button and refused to move. Prod is now a nap.',
+    '🐈 Cat on keyboard. Rolled back, redeployed, then knocked staging off the desk.',
+    '🐈 Cat on keyboard. Production now runs entirely on purring.',
+  ];
   const SUCCESS_RATE = 0.3;
   const KEY = 'cronexcuse.stats';
 
@@ -33,20 +39,24 @@
   }
 
   btn.addEventListener('click', () => {
+    const catStomp = btn.dataset.cat === 'stomp';
+    const wait = Math.max(700, Number(btn.dataset.catMs) || 0);
+    delete btn.dataset.cat;
+    delete btn.dataset.catMs;
     btn.disabled = true;
     out.className = 'excuse wait';
     out.textContent = 'Deploying… 🚀';
     setTimeout(() => {
-      const ok = Math.random() < SUCCESS_RATE;
+      const ok = !catStomp && Math.random() < SUCCESS_RATE;
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
-      out.textContent = pick(ok ? GOOD : BAD) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
+      out.textContent = pick(catStomp ? CAT : ok ? GOOD : BAD) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
       document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total } }));
-    }, 700);
+    }, wait);
   });
   showStats();
 })();

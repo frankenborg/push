@@ -1,0 +1,10 @@
+/* The cat: occasionally strolls across the screen during a deploy */
+.cat-walk { position: fixed; left: 0; top: 0; z-index: 55; width: 56px; height: 56px; pointer-events: none;
+  font-size: 46px; line-height: 56px; text-align: center; will-change: transform;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+.cat-body { display: inline-block; transform: scaleX(-1); animation: cat-bob .32s ease-in-out infinite; }
+@keyframes cat-bob { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-4px); } }
+.cat-walk.cat-still { animation: cat-fade 1.6s ease-in-out forwards; }
+.cat-walk.cat-still .cat-body { animation: none; }
+@keyframes cat-fade { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cat-body { animation: none; } }
