@@ -145,6 +145,54 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Keyboard shortcut: Space or Enter anywhere on the page presses DEPLOY TO PROD.
+  // Ignored while typing in fields, when another control has focus, or while a modal dialog is open.
+  (() => {
+    const btn = document.getElementById('deploy');
+    if (!btn) return;
+
+    btn.setAttribute('aria-keyshortcuts', 'Space Enter');
+
+    const hint = document.createElement('p');
+    hint.className = 'kbd-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    const k1 = document.createElement('kbd');
+    k1.textContent = 'Space';
+    const k2 = document.createElement('kbd');
+    k2.textContent = 'Enter';
+    hint.append('⌨️ Press ', k1, ' or ', k2, ' anywhere to deploy');
+    btn.insertAdjacentElement('afterend', hint);
+
+    const INTERACTIVE = 'input, textarea, select, button, a[href], summary, label, audio, video, iframe, [contenteditable=""], [contenteditable="true"], [role="button"], [role="link"], [role="textbox"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="tab"], [role="slider"], [tabindex]:not([tabindex="-1"])';
+
+    function modalOpen() {
+      const list = document.querySelectorAll('[aria-modal="true"]');
+      for (const m of list) {
+        if (!m.hidden && m.getClientRects().length) return true;
+      }
+      return false;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const isSpace = e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space';
+      const isEnter = e.key === 'Enter';
+      if (!isSpace && !isEnter) return;
+      const t = e.target;
+      // The button itself handles Space/Enter natively.
+      if (t === btn) return;
+      if (t instanceof Element && t !== document.body && t !== document.documentElement && t.closest(INTERACTIVE)) return;
+      if (modalOpen()) return;
+      e.preventDefault();
+      if (e.repeat || btn.disabled) return;
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 140);
+      btn.click();
+    });
+  })();
+  </script>
+  <script>
   // Chaos monkey: now and then a monkey runs across the screen and swaps two stat boxes around
   // for a few seconds, then puts them back. Only the on-screen order changes (CSS order); saved stats are untouched.
   // Preview with ?monkey=1.
