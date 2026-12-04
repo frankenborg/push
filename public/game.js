@@ -46,6 +46,31 @@
     '🎭 A rollback! A rollback! My kingdom for a rollback!',
   ];
   const BARD_RATE = 0.2;
+  // Excuses from the future: incident reports filed in the year 3024.
+  const FUTURE = [
+    'The quantum cache collapsed into a superposition of 200 and 500.',
+    'Prod was deployed to a parallel universe. That universe is fine. Ours is not.',
+    'The AI on-call engineer filed for emotional leave after reading our YAML.',
+    'A time-travelling intern rolled back to 2024. Everything is jQuery now.',
+    'DNS. Even after a thousand years, it is still DNS.',
+    'The Dyson sphere data centre entered eclipse. Solar-powered prod is napping.',
+    'Our neural uplink pushed the deploy straight into the CTO\u2019s dream. She hated it.',
+    'The teleporter duplicated the database. Both copies claim to be primary.',
+    'Latency to the Andromeda region is 2.5 million years. The health check timed out.',
+    'The robots unionised and refuse to run cron jobs on Fridays. Or ever.',
+    'A wormhole in the load balancer routed traffic to last Tuesday.',
+    'Schrödinger\u2019s server is both up and down until someone opens the dashboard.',
+    'The holographic rubber duck gained sentience and refuses to debug for free.',
+    'Legacy code from 2026 found in the core. Nobody can read JavaScript anymore.',
+    'The galactic certificate expired. Renewal requires a signature from Alpha Centauri.',
+  ];
+  const FUTURE_RATE = 0.15;
+  function future() {
+    const m = 1 + Math.floor(Math.random() * 12);
+    const d = 1 + Math.floor(Math.random() * 28);
+    const date = `3024-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    return `🛸 [${date}] ${FUTURE[Math.floor(Math.random() * FUTURE.length)]}`;
+  }
   const CAT = [
     '🐈 Cat on keyboard. Commit message: "kkkkkkkkkkkkkkkk". Merged to main.',
     '🐈 Cat on keyboard. It sat on the button and refused to move. Prod is now a nap.',
@@ -125,7 +150,8 @@
       const roll = Math.random();
       const ghost = btn.dataset.ghost === '1';
       const list = god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
-      out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
+      const fromFuture = list === BAD && Math.random() < FUTURE_RATE / (1 - HAIKU_RATE - BARD_RATE);
+      out.textContent = (fromFuture ? future() : pick(list)) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
