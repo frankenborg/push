@@ -308,3 +308,19 @@ html.monday .deploy::after { content: "💧"; position: absolute; right: 18%; to
 .rewind.done .rewind-pct { color: #6ee7a0; }
 @keyframes rewind-jolt { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-2px); } }
 @media (prefers-reduced-motion: reduce) { .rewind.back { animation: none; } }
+/* Hire a Wizard: one magically guaranteed deploy */
+.wizard { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: linear-gradient(180deg, #161226, #141414);
+  border: 1px solid #3a2f5c; }
+.wizard.armed { border-color: #b18cff; box-shadow: 0 0 22px -6px rgba(177,140,255,.6); }
+.wizard-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.wizard-sub { margin: 0 0 12px; font-size: 13px; color: #aaa; }
+.wizard-btn { padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px; background: linear-gradient(90deg, #8a5cff, #FF7369, #FFB06D);
+  color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wizard-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.wizard-btn:disabled { background: #2a2540; color: #c9b8ff; cursor: default; }
+.wizard-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; font-weight: 600; color: #d9c8ff; }
+html.wizard-armed .deploy { outline: 3px solid rgba(177,140,255,.8); outline-offset: 4px; }
+.wizard-sparks { position: fixed; inset: 0; z-index: 68; overflow: hidden; pointer-events: none; }
+.wizard-sparks span { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform, opacity;
+  filter: drop-shadow(0 0 6px rgba(255,230,150,.8)); }
+@media (prefers-reduced-motion: reduce) { .wizard-sparks { display: none; } }

@@ -84,6 +84,17 @@
     '⚡ God Mode: shipped. The cron job ran on time for once.',
     '⚡ God Mode: the cat tried. The cat failed.',
   ];
+  // Hired wizard (set by the wizard card in index.html): one deploy with a magical guaranteed outcome.
+  const WIZARD = [
+    '🧙 The wizard tapped prod with his staff. It deployed itself and apologised for past outages.',
+    '🧙 "You shall not FAIL!" Deployed. The bugs fled into the Mines of Staging.',
+    '🧙 A puff of glitter, a whiff of ozone: zero downtime. DNS resolved out of sheer awe.',
+    '🧙 The wizard read the YAML aloud. The indentation fixed itself. Shipped.',
+    '🧙 Tests passed by enchantment. Nobody understands why. Nobody will ask.',
+    '🧙 The wizard turned the cron job into a newt. It runs on time now.',
+    '🧙 Deployed by arcane arts. The pager has been turned into a pumpkin.',
+    '🧙 The wizard sent the outage back to the year 3024 where it belongs.',
+  ];
   // Midnight haunting (set by ghost.js): the ghost of a deploy that never finished speaks.
   const GHOST_BAD = [
     '👻 Ooooh… I was deployed in 2019… I never finished… neither will you…',
@@ -126,6 +137,8 @@
     const wait = Math.max(700, Number(btn.dataset.catMs) || 0);
     delete btn.dataset.cat;
     delete btn.dataset.catMs;
+    const wizard = btn.dataset.wizard === '1';
+    delete btn.dataset.wizard;
     // Destination (set by destination.js): own success rate and excuses. Prod keeps the classic lists.
     let dest = null;
     try { dest = window.CronExcuseDest && window.CronExcuseDest.current ? window.CronExcuseDest.current() : null; } catch { dest = null; }
@@ -148,20 +161,20 @@
       const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK);
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
-      const ok = god || (!catStomp && Math.random() < rate);
+      const ok = god || wizard || (!catStomp && Math.random() < rate);
       stats.total++; ok ? stats.ok++ : stats.bad++;
       stats.last = ok ? 'ok' : 'bad';
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();
       const ghost = btn.dataset.ghost === '1';
-      const list = god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
+      const list = wizard ? WIZARD : god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
       const fromFuture = list === BAD && Math.random() < FUTURE_RATE / (1 - HAIKU_RATE - BARD_RATE);
       out.textContent = (fromFuture ? future() : pick(list)) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
-      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod' } }));
+      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod', wizard } }));
     }, wait);
   });
   showStats();
