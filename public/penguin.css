@@ -1,0 +1,64 @@
+/* Penguin mascot: slips on its belly when a deploy fails, dances on success */
+.penguin { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; padding: 10px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #10202c, #141414); border: 1px solid #23394a; text-align: left; }
+.penguin-btn { flex: none; width: 150px; max-width: 42vw; padding: 0; border: 0; border-radius: 12px; background: transparent;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.penguin-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.penguin-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.penguin-text { min-width: 0; flex: 1; }
+.penguin-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #9fd4ff; }
+.penguin-say { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: #e6eef5; min-height: 2.8em; }
+.penguin-count { margin: 4px 0 0; font-size: 12px; color: #8aa3b5; }
+
+.pg-body, .pg-wing-l, .pg-wing-r { transform-box: view-box; }
+.pg-body { transform-origin: 0px 0px; }
+.pg-wing-l { transform-origin: -19px -44px; }
+.pg-wing-r { transform-origin: 19px -44px; }
+.pg-skid { opacity: 0; }
+
+/* Waiting: nervous waddle */
+.penguin.wait .pg-body { animation: pg-waddle .5s ease-in-out infinite; }
+@keyframes pg-waddle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+/* Success: little dance */
+.penguin.dance .pg-body { animation: pg-dance .8s ease-in-out 3; }
+.penguin.dance .pg-wing-l { animation: pg-flap-l .4s ease-in-out 6; }
+.penguin.dance .pg-wing-r { animation: pg-flap-r .4s ease-in-out 6; }
+@keyframes pg-dance {
+  0%, 40%, 80%, 100% { transform: none; }
+  20% { transform: translateY(-9px) rotate(-10deg); }
+  60% { transform: translateY(-9px) rotate(10deg); }
+}
+@keyframes pg-flap-l { 0%, 100% { transform: none; } 50% { transform: rotate(70deg); } }
+@keyframes pg-flap-r { 0%, 100% { transform: none; } 50% { transform: rotate(-70deg); } }
+
+/* Failure: slip, fall on the belly, slide, get back up */
+.penguin.slip .pg-body { animation: pg-slip 2.6s cubic-bezier(.4,0,.3,1) forwards; }
+.penguin.slip .pg-wing-l { animation: pg-flail-l .25s ease-in-out 3; }
+.penguin.slip .pg-wing-r { animation: pg-flail-r .25s ease-in-out 3; }
+.penguin.slip .pg-skid { animation: pg-skid 2.6s ease-out forwards; }
+@keyframes pg-slip {
+  0% { transform: none; }
+  12% { transform: translateX(-4px) rotate(-14deg); }
+  22% { transform: translateX(2px) rotate(-8deg); }
+  36% { transform: translate(12px, -22px) rotate(90deg); }
+  58% { transform: translate(34px, -22px) rotate(90deg); }
+  82% { transform: translate(34px, -22px) rotate(90deg); }
+  100% { transform: none; }
+}
+@keyframes pg-flail-l { 0%, 100% { transform: none; } 50% { transform: rotate(110deg); } }
+@keyframes pg-flail-r { 0%, 100% { transform: none; } 50% { transform: rotate(-110deg); } }
+@keyframes pg-skid { 0%, 30% { opacity: 0; } 45%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Poke: a startled hop */
+.penguin.poke .pg-body { animation: pg-hop .45s ease-out; }
+@keyframes pg-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-12px) scaleY(1.05); } }
+
+@media (max-width: 420px) { .penguin-btn { width: 120px; } }
+@media (prefers-reduced-motion: reduce) {
+  .penguin .pg-body, .penguin .pg-wing-l, .penguin .pg-wing-r, .penguin .pg-skid { animation: none !important; }
+  .penguin.slip .pg-body { transform: translate(20px, -22px) rotate(90deg); }
+  .penguin.slip .pg-skid { opacity: 1; }
+  .penguin.dance .pg-wing-l { transform: rotate(70deg); }
+  .penguin.dance .pg-wing-r { transform: rotate(-70deg); }
+}
