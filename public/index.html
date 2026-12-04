@@ -145,6 +145,212 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Morse code mode: when on, the excuse is also shown in Morse code below it, and a telegraph key
+  // lets you tap DEPLOY in Morse (short tap = dot, hold = dash) to press the big button.
+  // Choice saved in localStorage (cronexcuse.morse).
+  (() => {
+    const KEY = 'cronexcuse.morse';
+    const btn = document.getElementById('deploy');
+    const out = document.getElementById('excuse');
+    if (!btn || !out) return;
+
+    const CODE = {
+      A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---',
+      K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-',
+      U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+      0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.',
+      '.': '.-.-.-', ',': '--..--', '?': '..--..', "'": '.----.', '!': '-.-.--', '/': '-..-.', '(': '-.--.', ')': '-.--.-',
+      '&': '.-...', ':': '---...', ';': '-.-.-.', '=': '-...-', '+': '.-.-.', '-': '-....-', '"': '.-..-.', '@': '.--.-.',
+    };
+    const DECODE = {};
+    Object.keys(CODE).forEach((k) => { DECODE[CODE[k]] = k; });
+    const TARGET = 'DEPLOY';
+    const DASH_MS = 230;
+    const GAP_MS = 750;
+    const pretty = (c) => c.replace(/\./g, '·').replace(/-/g, '−');
+
+    function encode(text) {
+      const t = String(text || '')
+        .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase().slice(0, 220);
+      return t.split(/\s+/)
+        .map((w) => Array.from(w).map((ch) => CODE[ch]).filter(Boolean).map(pretty).join(' '))
+        .filter(Boolean).join(' / ');
+    }
+
+    let on = false;
+    try { on = localStorage.getItem(KEY) === '1'; } catch { /* private mode */ }
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+    const trans = el('p', 'morse-out');
+    trans.setAttribute('aria-hidden', 'true');
+    trans.hidden = true;
+    out.insertAdjacentElement('afterend', trans);
+
+    const box = el('section', 'morse');
+    box.setAttribute('aria-label', 'Morse telegraph key');
+    box.hidden = true;
+    const head = el('p', 'morse-head', '📡 Telegraph key');
+    const sub = el('p', 'morse-sub');
+    sub.append('Spell ', el('strong', '', 'DEPLOY'), ' in Morse to ship it: tap = dot, hold = dash.');
+    const guide = el('ol', 'morse-guide');
+    const slots = [];
+    Array.from(TARGET).forEach((ch) => {
+      const li = el('li', 'morse-slot');
+      li.append(el('b', '', ch), el('span', '', pretty(CODE[ch])));
+      guide.append(li);
+      slots.push(li);
+    });
+    const cur = el('p', 'morse-cur');
+    cur.setAttribute('aria-hidden', 'true');
+    const tap = el('button', 'morse-key', '🔘 TAP');
+    tap.type = 'button';
+    tap.setAttribute('aria-label', 'Telegraph key: tap briefly for a dot, hold for a dash');
+    const row = el('div', 'morse-row');
+    const dotB = el('button', 'morse-mini', '·');
+    dotB.type = 'button';
+    dotB.setAttribute('aria-label', 'Dot');
+    const dashB = el('button', 'morse-mini', '−');
+    dashB.type = 'button';
+    dashB.setAttribute('aria-label', 'Dash');
+    const clr = el('button', 'morse-mini morse-clear', 'Clear');
+    clr.type = 'button';
+    clr.setAttribute('aria-label', 'Clear the Morse input');
+    row.append(dotB, dashB, clr);
+    const msg = el('p', 'morse-msg');
+    msg.setAttribute('role', 'status');
+    box.append(head, sub, guide, cur, tap, row, msg);
+    trans.insertAdjacentElement('afterend', box);
+
+    let signal = '', done = 0, gapTimer = 0;
+
+    function renderGuide() {
+      slots.forEach((s, i) => {
+        s.classList.toggle('got', i < done);
+        s.classList.toggle('next', i === done);
+      });
+      cur.textContent = signal ? pretty(signal) : (done ? 'Next letter…' : '\u00a0');
+    }
+
+    function reset(text) {
+      clearTimeout(gapTimer);
+      signal = '';
+      done = 0;
+      if (text !== undefined) msg.textContent = text;
+      renderGuide();
+    }
+
+    function commit() {
+      clearTimeout(gapTimer);
+      if (!signal) return;
+      const letter = DECODE[signal] || '?';
+      const want = TARGET[done];
+      signal = '';
+      if (letter === want) {
+        done++;
+        if (done >= TARGET.length) {
+          renderGuide();
+          if (btn.disabled) { reset('DEPLOY received, but a deploy is already running. Try again in a moment.'); return; }
+          msg.textContent = '📡 DEPLOY received. Stop. Shipping to prod. Stop.';
+          setTimeout(() => { done = 0; renderGuide(); }, 900);
+          btn.click();
+          return;
+        }
+        msg.textContent = `✅ ${letter}! Now ${TARGET[done]} (${pretty(CODE[TARGET[done]])}).`;
+      } else {
+        done = 0;
+        msg.textContent = `You sent "${letter}". Expected ${want}. The operator sighs. Start again with D (${pretty(CODE.D)}).`;
+      }
+      renderGuide();
+    }
+
+    function add(sym) {
+      clearTimeout(gapTimer);
+      if (signal.length >= 6) signal = '';
+      signal += sym;
+      renderGuide();
+      gapTimer = setTimeout(commit, GAP_MS);
+    }
+
+    let downAt = 0;
+    function press() {
+      if (downAt) return;
+      clearTimeout(gapTimer);
+      downAt = performance.now();
+      tap.classList.add('down');
+    }
+    function release(cancel) {
+      if (!downAt) return;
+      const d = performance.now() - downAt;
+      downAt = 0;
+      tap.classList.remove('down');
+      if (cancel) { if (signal) gapTimer = setTimeout(commit, GAP_MS); return; }
+      add(d >= DASH_MS ? '-' : '.');
+    }
+    tap.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      try { tap.setPointerCapture(e.pointerId); } catch { /* old browser */ }
+      press();
+    });
+    tap.addEventListener('pointerup', () => release(false));
+    tap.addEventListener('pointercancel', () => release(true));
+    tap.addEventListener('contextmenu', (e) => e.preventDefault());
+    tap.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!e.repeat) press();
+    });
+    tap.addEventListener('keyup', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      release(false);
+    });
+    tap.addEventListener('blur', () => release(true));
+    dotB.addEventListener('click', () => add('.'));
+    dashB.addEventListener('click', () => add('-'));
+    clr.addEventListener('click', () => reset('Cleared. Start with D (' + pretty(CODE.D) + ').'));
+
+    function translate() {
+      if (!on) return;
+      const isResult = out.classList.contains('ok') || out.classList.contains('bad');
+      const m = isResult ? encode(out.textContent) : '';
+      if (trans.textContent !== m) trans.textContent = m;
+      trans.hidden = !m;
+      trans.classList.toggle('ok', out.classList.contains('ok'));
+    }
+    new MutationObserver(translate).observe(out, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    const toggle = el('button', 'morse-toggle');
+    toggle.type = 'button';
+    function apply() {
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? '📡 Morse code mode: ON' : '📡 Morse code mode';
+      toggle.setAttribute('aria-label', on
+        ? 'Morse code mode is on: excuses are shown in Morse and a telegraph key can deploy. Tap to turn off.'
+        : 'Turn on Morse code mode: excuses in Morse code and a telegraph key to tap DEPLOY');
+      box.hidden = !on;
+      if (on) translate(); else { trans.hidden = true; reset(''); }
+    }
+    toggle.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private mode */ }
+      apply();
+      if (on) msg.textContent = 'Start with D (' + pretty(CODE.D) + ').';
+    });
+
+    const stage = document.querySelector('.stage') || document.body;
+    const after = stage.querySelector('.board-toggle') || stage.querySelector('.corp-toggle') || stage.querySelector('.cd-toggle');
+    if (after) after.insertAdjacentElement('afterend', toggle);
+    else stage.insertBefore(toggle, stage.firstChild);
+
+    renderGuide();
+    apply();
+  })();
+  </script>
+  <script>
   // Keyboard shortcut: Space or Enter anywhere on the page presses DEPLOY TO PROD.
   // Ignored while typing in fields, when another control has focus, or while a modal dialog is open.
   (() => {

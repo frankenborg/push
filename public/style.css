@@ -329,3 +329,44 @@ html.wizard-armed .deploy { outline: 3px solid rgba(177,140,255,.8); outline-off
 .kbd-hint kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid #333; border-bottom-width: 2px;
   background: #1a1a1a; color: #FFB06D; font: 700 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 @media (hover: none) and (pointer: coarse) { .kbd-hint { display: none; } }
+/* Morse code mode: excuse in dots and dashes, plus a telegraph key to tap DEPLOY */
+.morse-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.morse-toggle:hover { border-color: #FFB06D; }
+.morse-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.morse-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; }
+.morse-out { margin: 10px auto 0; max-width: 480px; padding: 10px 14px; border-radius: 12px; background: #141414; border: 1px solid #262626;
+  font: 700 15px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; color: #ff8a80;
+  overflow-wrap: anywhere; word-break: break-word; text-align: center; }
+.morse-out.ok { color: #6ee7a0; }
+.morse-out[hidden] { display: none; }
+.morse { margin: 16px auto 0; max-width: 480px; padding: 14px 14px 16px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.morse[hidden] { display: none; }
+.morse-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.morse-sub { margin: 0 0 10px; font-size: 13px; color: #aaa; }
+.morse-sub strong { color: #fff; }
+.morse-guide { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
+.morse-slot { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: #1a1a1a;
+  border: 1px solid #262626; min-width: 0; }
+.morse-slot b { font-size: 16px; color: #ddd; }
+.morse-slot span { font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #888; letter-spacing: .05em; }
+.morse-slot.next { border-color: #FFB06D; }
+.morse-slot.got { background: #13241a; border-color: #2f5a3f; }
+.morse-slot.got b, .morse-slot.got span { color: #6ee7a0; }
+.morse-cur { min-height: 1.6em; margin: 0 0 8px; font: 800 22px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .2em; color: #FFB06D; }
+.morse-key { width: 120px; height: 120px; border-radius: 50%; border: 0; background: radial-gradient(circle at 40% 35%, #ffb06d, #c8641e);
+  color: #111; font: 900 18px/1 system-ui, sans-serif; letter-spacing: .1em; cursor: pointer; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 7px 0 #6b3510, 0 14px 28px -10px rgba(255,140,60,.6); transition: transform .06s, box-shadow .06s; }
+.morse-key.down { transform: translateY(6px); box-shadow: 0 1px 0 #6b3510, 0 6px 14px -8px rgba(255,140,60,.6); }
+.morse-key:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.morse-row { display: flex; justify-content: center; gap: 8px; margin: 14px 0 0; }
+.morse-mini { min-width: 52px; min-height: 44px; padding: 6px 14px; border-radius: 99px; border: 1px solid #333; background: #1a1a1a;
+  color: #ddd; font: 900 20px/1 system-ui, sans-serif; cursor: pointer; }
+.morse-mini.morse-clear { font-size: 13px; font-weight: 700; }
+.morse-mini:hover { border-color: #FFB06D; }
+.morse-mini:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.morse-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; font-weight: 600; color: #ccc; }
+@media (prefers-reduced-motion: reduce) { .morse-key { transition: none; } }
