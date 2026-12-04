@@ -1,0 +1,32 @@
+/* Seasonal decorations: snow in December, pumpkins in October, hearts in February */
+.season { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.season[hidden] { display: none; }
+.season span { position: absolute; top: -50px; left: var(--x, 50%); font-size: var(--size, 20px); line-height: 1;
+  opacity: var(--o, .7); will-change: transform; animation: season-fall var(--dur, 12s) linear var(--delay, 0s) infinite; }
+.season.up span { top: auto; bottom: -50px; animation-name: season-rise; }
+.season.snow span { color: #eaf3ff; text-shadow: 0 0 8px rgba(200,225,255,.7); }
+@keyframes season-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(var(--sway, 20px), 27vh, 0) rotate(calc(var(--spin, 90deg) * .25)); }
+  50% { transform: translate3d(0, 55vh, 0) rotate(calc(var(--spin, 90deg) * .5)); }
+  75% { transform: translate3d(calc(var(--sway, 20px) * -1), 82vh, 0) rotate(calc(var(--spin, 90deg) * .75)); }
+  100% { transform: translate3d(0, calc(100vh + 100px), 0) rotate(var(--spin, 90deg)); }
+}
+@keyframes season-rise {
+  0% { transform: translate3d(0, 0, 0) scale(.8); }
+  25% { transform: translate3d(var(--sway, 20px), -27vh, 0) scale(1); }
+  50% { transform: translate3d(0, -55vh, 0) scale(.9); }
+  75% { transform: translate3d(calc(var(--sway, 20px) * -1), -82vh, 0) scale(1.05); }
+  100% { transform: translate3d(0, calc(-100vh - 100px), 0) scale(.9); }
+}
+.season-mark { display: inline-block; margin-left: 6px; letter-spacing: 0; }
+.season-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.season-toggle:hover { border-color: #FFB06D; }
+.season-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.season-toggle[aria-pressed="false"] { color: #888; }
+@media (prefers-reduced-motion: reduce) {
+  .season span { animation: none; top: var(--y, 50%); }
+  .season.up span { bottom: auto; }
+}
