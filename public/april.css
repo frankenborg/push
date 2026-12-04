@@ -1,0 +1,7 @@
+/* April Fools: local "handwritten" fonts only, nothing is downloaded */
+html.april-fools, html.april-fools body, html.april-fools button, html.april-fools *:not(.trophy-icon):not(.soup-icon):not(.forecast-icon) {
+  font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", "Chalkboard", "Marker Felt", "Segoe Print", "Bradley Hand", cursive !important;
+}
+html.april-fools .excuse { text-transform: uppercase; letter-spacing: .02em; }
+html.april-fools h1 { transform: rotate(-1.5deg); }
+@media (prefers-reduced-motion: reduce) { html.april-fools h1 { transform: none; } }
