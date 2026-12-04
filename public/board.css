@@ -1,0 +1,13 @@
+/* Board Meeting Mode: the stats, but for investors */
+.board-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px 8px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.board-toggle:hover { border-color: #FFB06D; }
+.board-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.board-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #6ee7a0, #FFB06D); color: #111; border-color: transparent; }
+html.board-meeting .stats div { border-color: #2f5a3f; background: linear-gradient(180deg, #13241a, #171717); }
+html.board-meeting .stats dd { color: #6ee7a0; }
+html.board-meeting .stats dt { font-size: 11px; letter-spacing: .04em; line-height: 1.25; }
+html.board-meeting .banana { font-size: 40px !important; }
+.board-note { margin: 8px 0 0; font-size: 11px; font-style: italic; color: #888; }
+.board-note[hidden] { display: none; }
