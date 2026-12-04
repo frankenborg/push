@@ -1,0 +1,26 @@
+/* Lava lamp background: slow, dark, morphing blobs behind everything */
+html { background: #0b0b0b; }
+body { background: transparent; }
+.lava { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #0b0b0b; contain: strict; }
+.lava-blob { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--c) 0%, var(--c2, transparent) 35%, transparent 68%);
+  opacity: var(--o, .5); mix-blend-mode: screen; will-change: transform;
+  animation: lava-drift var(--d, 40s) ease-in-out var(--delay, 0s) infinite alternate; }
+.lava-blob:nth-child(1) { --x: 18%; --y: 22%; --s: 70vmax; --c: rgba(255,115,105,.55); --d: 46s; --dx: 18vw; --dy: 30vh; }
+.lava-blob:nth-child(2) { --x: 82%; --y: 30%; --s: 60vmax; --c: rgba(255,176,109,.45); --d: 52s; --dx: -22vw; --dy: 26vh; --delay: -12s; }
+.lava-blob:nth-child(3) { --x: 30%; --y: 85%; --s: 65vmax; --c: rgba(215,80,170,.45); --d: 58s; --dx: 26vw; --dy: -34vh; --delay: -20s; }
+.lava-blob:nth-child(4) { --x: 75%; --y: 80%; --s: 55vmax; --c: rgba(130,90,255,.4); --d: 42s; --dx: -20vw; --dy: -28vh; --delay: -6s; }
+.lava-blob:nth-child(5) { --x: 50%; --y: 50%; --s: 45vmax; --c: rgba(60,200,190,.3); --d: 64s; --dx: 14vw; --dy: 22vh; --delay: -30s; }
+.lava-blob:nth-child(6) { --x: 10%; --y: 60%; --s: 40vmax; --c: rgba(255,90,79,.45); --d: 38s; --dx: 30vw; --dy: -18vh; --delay: -16s; }
+/* Dark veil so text stays readable */
+.lava::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, rgba(11,11,11,.55), rgba(11,11,11,.72)); }
+@keyframes lava-drift {
+  0%   { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  25%  { transform: translate(calc(var(--dx) * .4), calc(var(--dy) * .6)) scale(1.25, .85) rotate(40deg); }
+  50%  { transform: translate(calc(var(--dx) * .9), calc(var(--dy) * .3)) scale(.85, 1.2) rotate(90deg); }
+  75%  { transform: translate(calc(var(--dx) * .5), var(--dy)) scale(1.15, .9) rotate(140deg); }
+  100% { transform: translate(var(--dx), calc(var(--dy) * .8)) scale(.95, 1.1) rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lava-blob { animation: none; }
+}
