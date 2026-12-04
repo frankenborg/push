@@ -1,0 +1,21 @@
+/* Elevator music: a "now playing" card with a fake progress bar while the deploy runs */
+.elev { display: flex; align-items: center; gap: 12px; margin: 18px auto 0; padding: 10px 14px; border-radius: 16px;
+  background: #141414; border: 1px solid #262626; text-align: left; opacity: 0; transform: translateY(-4px);
+  transition: opacity .25s, transform .25s; }
+.elev[hidden] { display: none; }
+.elev.show { opacity: 1; transform: none; }
+.elev-icon { flex: none; font-size: 26px; line-height: 1; }
+.elev.show .elev-icon { animation: elev-sway 1.2s ease-in-out infinite; }
+@keyframes elev-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.elev-text { min-width: 0; flex: 1; }
+.elev-head { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #FFB06D; }
+.elev-title { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #fff; }
+.elev-track { margin: 1px 0 6px; font-size: 12px; font-style: italic; color: #999; overflow-wrap: anywhere; }
+.elev-row { display: flex; align-items: center; gap: 8px; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #888; }
+.elev-bar { flex: 1; height: 6px; border-radius: 9px; background: #2a2a2a; overflow: hidden; }
+.elev-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #FF7369, #FFB06D); }
+.elev.done .elev-bar i { transition: width .2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .elev { transition: none; }
+  .elev.show .elev-icon { animation: none; }
+}
