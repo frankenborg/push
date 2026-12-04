@@ -1,0 +1,11 @@
+/* Excuse remix: splices two excuses into one */
+.remix-btn { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0 8px; padding: 8px 16px; min-height: 44px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 14px/1 system-ui, sans-serif;
+  letter-spacing: .03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.remix-btn:hover:not(:disabled) { border-color: #d79bff; }
+.remix-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.remix-btn:disabled { color: #666; cursor: progress; }
+.excuse.remix { color: #e3b8ff; }
+.excuse.remix.pop { animation: remix-pop .45s ease-out; }
+@keyframes remix-pop { 0% { transform: scaleX(.6) skewX(-8deg); opacity: .3; } 60% { transform: scaleX(1.04); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .excuse.remix.pop { animation: none; } }

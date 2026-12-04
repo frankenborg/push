@@ -100,6 +100,11 @@
     '👻 Shipped. Somewhere in the dark, a progress bar finally reaches 100%.',
     '👻 Success. The ghost is jealous. Watch your back.',
   ];
+  // Shared, read-only copies of the failure excuses (used by remix.js).
+  window.CronExcuseLists = Object.freeze({
+    bad: BAD.slice(), haiku: HAIKU.slice(), bard: BARD.slice(), future: FUTURE.slice(),
+    cat: CAT.slice(), ghost: GHOST_BAD.slice(),
+  });
   const SUCCESS_RATE = 0.3;
   const KEY = 'cronexcuse.stats';
 
