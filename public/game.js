@@ -16,6 +16,20 @@
     '🔥 Prod deleted. Good news: no more bugs.',
     '🔥 The server is fine. The building is on fire.',
   ];
+  // Haiku excuses: five, seven, five syllables of on-call misery.
+  const HAIKU = [
+    '🔥 Pager wakes at three / the dashboard is solid red / coffee will not help',
+    '🔥 DNS again / the records point to nowhere / so does my career',
+    '🔥 Friday afternoon / one small change, what could go wrong / prod said: all of it',
+    '🔥 Cron job at midnight / ran at noon instead, twelve times / the logs are just screams',
+    '🔥 Rollback has failed too / the backup was untested / the backup is gone',
+    '🔥 It works on my box / my box is not in the cloud / nor is my weekend',
+    '🔥 Silent alarm bells / on-call phone face down, asleep / the CEO calls',
+    '🔥 Heap grows, never shrinks / a leak, like my hope, at three / restart, pray, repeat',
+    '🔥 Intern merged to main / no review, no tests, no fear / I admire the nerve',
+    '🔥 Five nines promised them / we delivered only one / it was the wrong nine',
+  ];
+  const HAIKU_RATE = 0.3;
   const CAT = [
     '🐈 Cat on keyboard. Commit message: "kkkkkkkkkkkkkkkk". Merged to main.',
     '🐈 Cat on keyboard. It sat on the button and refused to move. Prod is now a nap.',
@@ -51,7 +65,8 @@
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
-      out.textContent = pick(catStomp ? CAT : ok ? GOOD : BAD) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
+      const list = catStomp ? CAT : ok ? GOOD : (Math.random() < HAIKU_RATE ? HAIKU : BAD);
+      out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
