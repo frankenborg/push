@@ -9,6 +9,16 @@ h1 span { background: linear-gradient(90deg, #FF7369, #FFB06D); -webkit-backgrou
   transition: transform .08s, box-shadow .08s; -webkit-tap-highlight-color: transparent; }
 .deploy:active, .deploy.pressed { transform: translateY(8px); box-shadow: 0 1px 0 #6e0d07, 0 8px 20px -10px rgba(255,60,40,.6); }
 .deploy:disabled { filter: grayscale(.4); cursor: progress; }
+/* Nervous button: flinches away from the cursor, trembles on touch */
+.deploy { translate: var(--flee-x, 0px) var(--flee-y, 0px); transition: transform .08s, box-shadow .08s, translate .18s ease-out; }
+.deploy.nervous { animation: deploy-nervous .22s linear infinite; }
+.deploy.tremble { animation: deploy-tremble .3s linear; }
+@keyframes deploy-nervous { 0%, 100% { rotate: 0deg; } 25% { rotate: -1.2deg; } 75% { rotate: 1.2deg; } }
+@keyframes deploy-tremble { 0%, 100% { rotate: 0deg; } 15%, 55% { rotate: -1.5deg; } 35%, 75% { rotate: 1.5deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .deploy { translate: none; }
+  .deploy.nervous, .deploy.tremble { animation: none; }
+}
 .excuse { min-height: 3.2em; margin: 30px 0 0; font-size: 19px; font-weight: 600; }
 .excuse.ok { color: #6ee7a0; }
 .excuse.bad { color: #ff8a80; }
