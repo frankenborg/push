@@ -104,7 +104,10 @@
       // The moon (set by moon.js) bends the odds too.
       const moonK = Number(btn.dataset.moon);
       const lunar = Number.isFinite(moonK) && moonK > 0 ? moonK : 1;
-      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE) * lunar);
+      // Missed on-call pages (set by pager.js) halve the odds, per missed page.
+      const pagerN = Number(btn.dataset.pager);
+      const pagerK = Number.isFinite(pagerN) && pagerN > 0 ? Math.pow(0.5, Math.min(2, pagerN)) : 1;
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE) * lunar * pagerK);
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
       const ok = god || (!catStomp && Math.random() < rate);
