@@ -144,5 +144,162 @@
   <script src="title.js"></script>
   <script src="remix.js"></script>
   <script src="voice.js"></script>
+  <script>
+  // Hall of Shame: signed-in users post their worst real-life deploy story in one sentence (max 140 chars).
+  // Shared via FrankenData table "shame". Shows the latest 30, each with a report link.
+  (() => {
+    const TABLE = 'shame';
+    const MAX = 140;
+    const LIMIT = 30;
+    const WEEK = 7 * 24 * 3600 * 1000;
+    const SITE = 'https://push.franken.live/';
+    const REPORT = 'https://chat.franken.live/#/report?url=';
+    const stage = document.querySelector('.stage');
+    if (!stage) return;
+    const FD = window.FrankenData;
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+    const box = el('section', 'shame');
+    box.id = 'hall-of-shame';
+    box.setAttribute('aria-label', 'Hall of Shame');
+    const head = el('p', 'shame-head', '🙈 Hall of Shame');
+    const sub = el('p', 'shame-sub', 'Your worst real-life deploy, in one sentence. Be funny, not mean: no real names or companies.');
+    const signin = el('button', 'shame-btn shame-signin', 'Sign in to confess');
+    signin.type = 'button';
+    signin.hidden = true;
+    const form = el('form', 'shame-form');
+    form.hidden = true;
+    const lab = el('label', '', 'Your deploy confession');
+    lab.htmlFor = 'shame-input';
+    const input = el('textarea', 'shame-input');
+    input.id = 'shame-input';
+    input.maxLength = MAX;
+    input.rows = 2;
+    input.placeholder = 'I once ran the migration twice. On prod. On a Friday.';
+    const row = el('div', 'shame-row');
+    const count = el('span', 'shame-count');
+    const post = el('button', 'shame-btn', '📢 Confess');
+    post.type = 'submit';
+    row.append(count, post);
+    form.append(lab, input, row);
+    const msg = el('p', 'shame-msg');
+    msg.setAttribute('role', 'status');
+    const list = el('ul', 'shame-list');
+    box.append(head, sub, signin, form, msg, list);
+    stage.append(box);
+
+    const setMsg = (t, err) => { msg.textContent = t || ''; msg.classList.toggle('err', !!err); };
+    if (!FD) { setMsg('The Hall of Shame is unavailable right now.', true); return; }
+
+    let me = null, busy = false;
+    const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+
+    function updateCount() {
+      const n = clean(input.value).length;
+      count.textContent = `${n}/${MAX}`;
+      count.classList.toggle('over', n > MAX);
+      post.disabled = busy || n === 0 || n > MAX;
+    }
+    input.addEventListener('input', updateCount);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!post.disabled) { if (form.requestSubmit) form.requestSubmit(); else post.click(); }
+      }
+    });
+
+    function ago(t) {
+      const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+      if (s < 60) return 'just now';
+      const m = Math.round(s / 60);
+      if (m < 60) return `${m} min ago`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `${h} h ago`;
+      const d = Math.round(h / 24);
+      return d < 30 ? `${d} d ago` : new Date(t).toLocaleDateString();
+    }
+
+    function render(rows) {
+      list.textContent = '';
+      if (!rows.length) {
+        list.append(el('li', 'shame-empty', 'No confessions yet. Somebody has to go first.'));
+        return;
+      }
+      rows.forEach((r) => {
+        const mine = !!(me && r.user && r.user.id === me.id);
+        const li = el('li', 'shame-item' + (mine ? ' mine' : ''));
+        li.id = 'shame-' + r.id;
+        li.append(el('p', 'shame-story', clean(r.story)));
+        const meta = el('p', 'shame-meta');
+        const created = Number(r.created) || Date.now();
+        meta.append(el('span', 'shame-who', (r.user && r.user.name) || 'Anonymous'), el('span', '', ago(created)));
+        if (Date.now() - created < WEEK) meta.append(el('span', 'shame-week', 'this week'));
+        const rep = el('a', '', '⚑ Report');
+        rep.href = REPORT + encodeURIComponent(SITE + '#shame-' + r.id);
+        rep.target = '_blank';
+        rep.rel = 'noopener';
+        rep.setAttribute('aria-label', 'Report this story');
+        meta.append(rep);
+        if (mine) {
+          const del = el('button', 'shame-del', 'Delete');
+          del.type = 'button';
+          del.setAttribute('aria-label', 'Delete your story');
+          del.addEventListener('click', async () => {
+            if (!window.confirm('Delete this confession?')) return;
+            del.disabled = true;
+            try { await FD.remove(TABLE, r.id); setMsg('Confession deleted. The shame remains.'); await load(); }
+            catch (e) { del.disabled = false; setMsg('Could not delete: ' + (e && e.message ? e.message : 'unknown error'), true); }
+          });
+          meta.append(del);
+        }
+        li.append(meta);
+        list.append(li);
+      });
+    }
+
+    async function load() {
+      try {
+        const rows = await FD.list(TABLE, { limit: LIMIT, order: 'newest' });
+        render(Array.isArray(rows) ? rows : []);
+      } catch (e) {
+        setMsg('Could not load the Hall of Shame: ' + (e && e.message ? e.message : 'unknown error'), true);
+      }
+    }
+
+    signin.addEventListener('click', () => FD.signIn());
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const story = clean(input.value);
+      if (!story || story.length > MAX || busy) return;
+      busy = true;
+      updateCount();
+      setMsg('Posting your confession…');
+      try {
+        await FD.add(TABLE, { story });
+        input.value = '';
+        setMsg('Confessed. Your shame is now public. 🙈');
+        await load();
+      } catch (err) {
+        if (err && err.status === 401) { me = null; form.hidden = true; signin.hidden = false; }
+        setMsg('Could not post: ' + (err && err.message ? err.message : 'unknown error'), true);
+      } finally {
+        busy = false;
+        updateCount();
+      }
+    });
+
+    (async () => {
+      try { me = await FD.me(); } catch { me = null; }
+      form.hidden = !me;
+      signin.hidden = !!me;
+      updateCount();
+      await load();
+    })();
+
+    setInterval(() => { if (!document.hidden && !busy) load(); }, 30000);
+  })();
+  </script>
 </body>
 </html>

@@ -1,5 +1,13 @@
 {
   "tables": {
+    "shame": {
+      "description": "Hall of Shame: one-sentence real-life deploy horror stories (max 140 characters).",
+      "read": "public",
+      "maxRowsPerUser": 50,
+      "columns": {
+        "story": { "type": "text", "max": 140, "required": true }
+      }
+    },
     "streaks": {
       "description": "Each player's best failure streak (most failed deploys in a row) for the Hall of Catastrophe leaderboard.",
       "read": "public",
