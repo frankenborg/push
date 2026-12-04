@@ -96,9 +96,14 @@
     const wait = Math.max(700, Number(btn.dataset.catMs) || 0);
     delete btn.dataset.cat;
     delete btn.dataset.catMs;
+    // Destination (set by destination.js): own success rate and excuses. Prod keeps the classic lists.
+    let dest = null;
+    try { dest = window.CronExcuseDest && window.CronExcuseDest.current ? window.CronExcuseDest.current() : null; } catch { dest = null; }
+    const baseRate = dest && typeof dest.rate === 'number' ? dest.rate : SUCCESS_RATE;
+    const custom = dest && dest.id !== 'prod' && Array.isArray(dest.good) && Array.isArray(dest.bad) ? dest : null;
     btn.disabled = true;
     out.className = 'excuse wait';
-    out.textContent = 'Deploying… 🚀';
+    out.textContent = (dest && dest.wait) || 'Deploying… 🚀';
     setTimeout(() => {
       // Low coffee (set by coffee.js) makes success much less likely.
       // The moon (set by moon.js) bends the odds too.
@@ -107,7 +112,7 @@
       // Missed on-call pages (set by pager.js) halve the odds, per missed page.
       const pagerN = Number(btn.dataset.pager);
       const pagerK = Number.isFinite(pagerN) && pagerN > 0 ? Math.pow(0.5, Math.min(2, pagerN)) : 1;
-      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE) * lunar * pagerK);
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK);
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
       const ok = god || (!catStomp && Math.random() < rate);
@@ -116,12 +121,12 @@
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();
       const ghost = btn.dataset.ghost === '1';
-      const list = god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
+      const list = god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
       out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
-      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total } }));
+      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod' } }));
     }, wait);
   });
   showStats();
