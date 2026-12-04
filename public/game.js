@@ -112,7 +112,10 @@
       // Missed on-call pages (set by pager.js) halve the odds, per missed page.
       const pagerN = Number(btn.dataset.pager);
       const pagerK = Number.isFinite(pagerN) && pagerN > 0 ? Math.pow(0.5, Math.min(2, pagerN)) : 1;
-      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK);
+      // Shop upgrades (set by shop.js) nudge the odds a little.
+      const shopN = Number(btn.dataset.shop);
+      const shopK = Number.isFinite(shopN) && shopN > 0 ? Math.min(1.5, shopN) : 1;
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK);
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
       const ok = god || (!catStomp && Math.random() < rate);
