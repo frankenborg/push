@@ -52,6 +52,13 @@
     '🐈 Cat on keyboard. Rolled back, redeployed, then knocked staging off the desk.',
     '🐈 Cat on keyboard. Production now runs entirely on purring.',
   ];
+  const GODLY = [
+    '⚡ God Mode: deployed by divine right. Tests were blessed, not run.',
+    '⚡ God Mode: prod bowed before you. DNS resolved out of respect.',
+    '⚡ God Mode: zero downtime. The pager is afraid of you.',
+    '⚡ God Mode: shipped. The cron job ran on time for once.',
+    '⚡ God Mode: the cat tried. The cat failed.',
+  ];
   const SUCCESS_RATE = 0.3;
   const KEY = 'cronexcuse.stats';
 
@@ -82,12 +89,14 @@
       const moonK = Number(btn.dataset.moon);
       const lunar = Number.isFinite(moonK) && moonK > 0 ? moonK : 1;
       const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? SUCCESS_RATE * 0.4 : SUCCESS_RATE) * lunar);
-      const ok = !catStomp && Math.random() < rate;
+      // God Mode (set by god.js): the Konami code guarantees success.
+      const god = btn.dataset.god === '1';
+      const ok = god || (!catStomp && Math.random() < rate);
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();
-      const list = catStomp ? CAT : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
+      const list = god ? GODLY : catStomp ? CAT : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
       out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
