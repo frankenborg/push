@@ -1,0 +1,23 @@
+/* CRONEXCUSE Inc. fake stock ticker */
+.ticker { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; height: 34px; overflow: hidden;
+  background: #111; border-bottom: 1px solid #262626; color: #ddd;
+  font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; transition: background-color .4s; }
+.ticker-track { display: flex; width: max-content; animation: ticker-scroll var(--ticker-dur, 40s) linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-group { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; }
+.ticker-item { display: inline-flex; align-items: baseline; gap: 6px; }
+.ticker-sym { font-weight: 800; color: #FFB06D; letter-spacing: .04em; }
+.ticker-price { font-weight: 800; color: #fff; }
+.ticker-up { color: #6ee7a0; }
+.ticker-down { color: #ff8a80; }
+.ticker-flat { color: #999; }
+.ticker-news { color: #bbb; font-weight: 500; }
+.ticker-news::before { content: "📰 "; }
+.ticker.crash { background: #3a0d0a; }
+.ticker.rally { background: #0d2a1a; }
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker { overflow-x: auto; transition: none; }
+  .ticker-track { animation: none; }
+  .ticker-group[aria-hidden="true"] { display: none; }
+}
