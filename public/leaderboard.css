@@ -1,0 +1,28 @@
+/* Hall of Catastrophe: shared leaderboard of the longest failure streaks */
+.lb { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.lb-head { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.lb-sub { margin: 0 0 12px; font-size: 13px; color: #999; }
+.lb-mine { margin: 0 0 10px; font-size: 15px; color: #ddd; }
+.lb-mine b { color: #ff8a80; font-weight: 800; }
+.lb-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lb-btn { padding: 11px 20px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb-btn.ghost { background: #1a1a1a; color: #ddd; border: 1px solid #333; font-weight: 700; }
+.lb-btn.ghost:hover { border-color: #FFB06D; }
+.lb-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.lb-btn:disabled { background: #2a2a2a; color: #888; cursor: not-allowed; border-color: transparent; }
+.lb-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: #ccc; }
+.lb-msg.err { color: #ff8a80; }
+.lb-list { margin: 12px 0 0; padding: 0; list-style: none; text-align: left; }
+.lb-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 12px; background: #1a1a1a;
+  border: 1px solid #262626; }
+.lb-row + .lb-row { margin-top: 6px; }
+.lb-row.me { border-color: #FFB06D; background: linear-gradient(90deg, #2a1a10, #1a1a1a); }
+.lb-rank { flex: none; width: 2.2em; font-weight: 800; color: #FFB06D; text-align: center; }
+.lb-who { min-width: 0; flex: 1; }
+.lb-name { margin: 0; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.lb-excuse { margin: 2px 0 0; font-size: 12px; font-style: italic; color: #999; overflow-wrap: anywhere; }
+.lb-excuse:empty { display: none; }
+.lb-score { flex: none; font-weight: 900; color: #ff8a80; white-space: nowrap; }
+.lb-empty { padding: 10px; text-align: center; color: #888; font-size: 14px; }

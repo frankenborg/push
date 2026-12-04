@@ -1,0 +1,13 @@
+{
+  "tables": {
+    "streaks": {
+      "description": "Each player's best failure streak (most failed deploys in a row) for the Hall of Catastrophe leaderboard.",
+      "read": "public",
+      "maxRowsPerUser": 1,
+      "columns": {
+        "streak": { "type": "integer", "min": 1, "max": 100000, "required": true },
+        "excuse": { "type": "text", "max": 200 }
+      }
+    }
+  }
+}
