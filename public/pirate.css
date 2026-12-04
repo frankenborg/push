@@ -1,0 +1,7 @@
+/* Pirate mode toggle */
+.pirate-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 7px 14px; min-height: 36px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 13px/1 system-ui, sans-serif;
+  letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pirate-toggle:hover { border-color: #FFB06D; }
+.pirate-toggle:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.pirate-toggle[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; }
