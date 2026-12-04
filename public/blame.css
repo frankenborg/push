@@ -1,0 +1,26 @@
+/* Blame wheel: after a failure, spin to find who is responsible */
+.blame { margin: 30px 0 0; padding: 18px 16px 20px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.blame-head { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.blame-wrap { position: relative; width: min(260px, 72vw); margin: 0 auto; }
+.blame-pointer { position: absolute; left: 50%; top: -6px; z-index: 2; width: 0; height: 0; margin-left: -12px;
+  border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #fff;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.blame-wheel { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  border: 4px solid #262626; box-shadow: 0 10px 30px -12px rgba(255,90,79,.6);
+  transition: transform 3.6s cubic-bezier(.17,.67,.16,1); }
+.blame-label { position: absolute; left: 50%; top: 0; width: 70px; height: 50%; margin-left: -35px; transform-origin: 50% 100%;
+  display: flex; flex-direction: column; align-items: center; padding-top: 10px; color: #1a0d08;
+  font: 800 11px/1.15 system-ui, sans-serif; text-align: center; pointer-events: none; }
+.blame-label b { font-size: 20px; line-height: 1.1; font-weight: 400; }
+.blame-hub { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; transform: translate(-50%, -50%); border-radius: 50%;
+  background: #0b0b0b; border: 3px solid #FFB06D; display: grid; place-items: center; font-size: 20px; z-index: 1; }
+.blame-spin { margin: 16px 0 0; padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .04em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.blame-spin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.blame-spin:disabled { background: #2a2a2a; color: #777; cursor: not-allowed; }
+.blame-result { min-height: 2.8em; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #ddd; }
+.blame-result strong { color: #ff8a80; }
+.blame-tally { margin: 4px 0 0; font-size: 12px; color: #888; }
+.blame-tally:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .blame-wheel { transition: transform .2s linear; } }
