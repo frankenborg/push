@@ -1,0 +1,24 @@
+/* Post-mortem generator: ridiculous formal incident reports after a failure */
+.pm { margin: 22px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; }
+.pm[hidden] { display: none; }
+.pm-head { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+.pm-btn { padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pm-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.pm-doc { margin: 14px 0 0; padding: 16px 16px 14px; border-radius: 8px; background: #f4f1ea; color: #1b1b1b; text-align: left;
+  font: 400 14px/1.45 Georgia, "Times New Roman", serif; box-shadow: 0 10px 26px -12px rgba(0,0,0,.9); }
+.pm-doc[hidden] { display: none; }
+.pm-stamp { float: right; margin: 0 0 6px 10px; padding: 3px 8px; border: 2px solid #c81e14; border-radius: 4px; color: #c81e14;
+  font: 900 11px/1.2 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; transform: rotate(6deg); }
+.pm-title { margin: 0; font: 800 17px/1.25 system-ui, sans-serif; }
+.pm-meta { margin: 4px 0 10px; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #555; }
+.pm-doc h3 { clear: both; margin: 12px 0 4px; font: 800 12px/1.2 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #7a1d10; }
+.pm-doc p { margin: 0; }
+.pm-doc ol, .pm-doc ul { margin: 0; padding-left: 20px; }
+.pm-doc li + li { margin-top: 3px; }
+.pm-time { font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #7a1d10; }
+.pm-sign { margin-top: 12px !important; font-style: italic; color: #555; }
+.pm-doc.fresh { animation: pm-in .4s ease-out; }
+@keyframes pm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pm-doc.fresh { animation: none; } }
