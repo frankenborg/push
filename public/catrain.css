@@ -1,0 +1,10 @@
+/* Cat rain: every 13th failure, cats fall from the sky for three seconds */
+.catrain { position: fixed; inset: 0; z-index: 62; overflow: hidden; pointer-events: none; }
+.catrain span { position: absolute; top: -60px; left: 0; font-size: var(--size, 28px); line-height: 1;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); will-change: transform;
+  animation: catrain-fall var(--dur, 1.6s) linear var(--delay, 0s) forwards; }
+@keyframes catrain-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 0px), calc(100vh + 120px), 0) rotate(var(--spin, 180deg)); }
+}
+@media (prefers-reduced-motion: reduce) { .catrain { display: none; } }
