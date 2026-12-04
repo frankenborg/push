@@ -1,0 +1,12 @@
+/* ELI5: explain the current excuse like the reader is five */
+.eli5-btn { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 8px 16px; min-height: 44px;
+  border-radius: 99px; border: 1px solid #262626; background: #141414; color: #ddd; font: 700 14px/1 system-ui, sans-serif;
+  letter-spacing: .03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.eli5-btn:hover:not(:disabled) { border-color: #FFB06D; }
+.eli5-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.eli5-btn[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; }
+.eli5-btn:disabled { color: #666; cursor: default; }
+.excuse.eli5 { font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", system-ui, sans-serif; }
+.excuse.eli5.pop { animation: eli5-pop .4s ease-out; }
+@keyframes eli5-pop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .excuse.eli5.pop { animation: none; } }
