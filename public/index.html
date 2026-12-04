@@ -145,6 +145,117 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Philosophy mode: when on, every deploy result is followed by a pseudo-deep philosophical question.
+  // Shown in its own card under the excuse, so other features still read the original excuse.
+  (() => {
+    const KEY = 'cronexcuse.philosophy';
+    const out = document.getElementById('excuse');
+    if (!out) return;
+
+    let on = false;
+    try { on = localStorage.getItem(KEY) === '1'; } catch { /* private mode */ }
+
+    const BAD = [
+      'If a server crashes and nobody is on call, did it go down?',
+      'If prod is down but the status page says green, which one is lying?',
+      'Is a bug still a bug if nobody files the ticket?',
+      'If you roll back to the last working version, was it ever truly working?',
+      'Can a cron job be late if time itself is a construct?',
+      'Does DNS resolve us, or do we resolve DNS?',
+      'If every server in the cluster is replaced one by one, is it still the same cluster?',
+      'If it works on my machine, whose machine is the real one?',
+      'Is the outage the problem, or is the problem that we noticed?',
+      'Can you truly delete prod, or does it live on in the backups of our hearts?',
+      'If an error is logged and the logs are never read, did the error happen?',
+      'Are we deploying the code, or is the code deploying us?',
+      'If the tests were never run, did they really fail?',
+      'What is downtime, if not uptime that has lost its way?',
+      'Is the intern to blame, or the system that gave the intern root?',
+      'When the pager rings at 3 a.m., who is truly being paged?',
+      'If the rollback fails, is it still a rollback, or merely a second deploy?',
+      'Does the stack trace look back at you when you read it long enough?',
+      'Is "temporary fix" a description, or a prophecy?',
+      'If we fix the bug on Monday, did the weekend ever exist?',
+    ];
+    const GOOD = [
+      'If a deploy succeeds and no user notices, did it ship?',
+      'Is success merely a failure that has not been discovered yet?',
+      'If all the tests pass, who tests the tests?',
+      'Can zero downtime exist, or is it just very short downtime we chose not to see?',
+      'If it worked first time, did you really understand why?',
+      'Is a green dashboard a window, or a painting of a window?',
+      'When everything works, what is left to learn?',
+      'If prod is stable today, is it stable, or just resting?',
+    ];
+    const ATTR = [
+      '— Socrates, probably, after a long on-call shift',
+      '— Descartes: "I deploy, therefore I am paged"',
+      '— Marcus Aurelius, Meditations on Monitoring',
+      '— Nietzsche, staring into the logs',
+      '— Confucius, senior SRE',
+      '— Plato, from inside the server cave',
+      '— Anonymous philosopher, formerly a backend dev',
+    ];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+    let lastQ = '';
+    function question(ok) {
+      const list = ok ? GOOD : BAD;
+      let q;
+      do { q = pick(list); } while (q === lastQ && list.length > 1);
+      lastQ = q;
+      return q;
+    }
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('aside', 'philo');
+    box.setAttribute('aria-label', 'Philosophical question');
+    box.setAttribute('aria-live', 'polite');
+    box.hidden = true;
+    const q = el('p', 'philo-q');
+    const who = el('p', 'philo-who');
+    box.append(q, who);
+    out.insertAdjacentElement('afterend', box);
+
+    function ponder(ok) {
+      q.textContent = '🤔 ' + question(ok);
+      who.textContent = pick(ATTR);
+      box.hidden = false;
+      box.classList.remove('pop');
+      void box.offsetWidth;
+      box.classList.add('pop');
+    }
+
+    let lastOk = null;
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      lastOk = !!(e.detail && e.detail.ok);
+      if (on) ponder(lastOk);
+    });
+
+    const toggle = el('button', 'philo-toggle');
+    toggle.type = 'button';
+    function label() {
+      toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? '🤔 Philosophy mode: ON' : '🤔 Philosophy mode';
+      toggle.setAttribute('aria-label', on
+        ? 'Philosophy mode is on: every excuse is followed by a deep question. Tap to turn off.'
+        : 'Turn on Philosophy mode: every excuse is followed by a pseudo-deep question');
+    }
+    toggle.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private mode */ }
+      label();
+      if (!on) box.hidden = true;
+      else if (lastOk !== null) ponder(lastOk);
+    });
+    label();
+
+    const stage = document.querySelector('.stage') || document.body;
+    const after = stage.querySelector('.board-toggle') || stage.querySelector('.corp-toggle') || stage.querySelector('.cd-toggle');
+    if (after) after.insertAdjacentElement('afterend', toggle);
+    else stage.insertBefore(toggle, stage.firstChild);
+  })();
+  </script>
+  <script>
   // Tiny office printer: prints a receipt for every deploy. Every 10th print it jams;
   // tap it three times to unjam it. State in localStorage (cronexcuse.printer).
   (() => {
