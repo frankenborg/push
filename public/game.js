@@ -59,6 +59,22 @@
     '⚡ God Mode: shipped. The cron job ran on time for once.',
     '⚡ God Mode: the cat tried. The cat failed.',
   ];
+  // Midnight haunting (set by ghost.js): the ghost of a deploy that never finished speaks.
+  const GHOST_BAD = [
+    '👻 Ooooh… I was deployed in 2019… I never finished… neither will you…',
+    '👻 The ghost of a deploy past whispers: "still at 99%… still at 99%…"',
+    '👻 A cold draft in the server room. The pipeline is spinning. Nobody started it.',
+    '👻 "I was the hotfix," moans the ghost. "They never merged me." Prod is now haunted.',
+    '👻 The ghost rattles its chains of unresolved promises. await never returned.',
+    '👻 Boo. The ghost rolled back your deploy to a version that never existed.',
+    '👻 Unfinished business detected: one migration, half applied, forever.',
+    '👻 The logs are filled with whispers. All of them say "timeout".',
+  ];
+  const GHOST_GOOD = [
+    '👻 The ghost nods slowly. "You finished… what I never could…" Deployed.',
+    '👻 Shipped. Somewhere in the dark, a progress bar finally reaches 100%.',
+    '👻 Success. The ghost is jealous. Watch your back.',
+  ];
   const SUCCESS_RATE = 0.3;
   const KEY = 'cronexcuse.stats';
 
@@ -96,7 +112,8 @@
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();
-      const list = god ? GODLY : catStomp ? CAT : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
+      const ghost = btn.dataset.ghost === '1';
+      const list = god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
       out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();

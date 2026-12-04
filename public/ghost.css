@@ -1,0 +1,16 @@
+/* Ghost of deploys past: at midnight the button turns pale and the app is haunted */
+.deploy.haunted:not(.god) { background: linear-gradient(180deg, #eef1f7, #b9c2d3 60%, #8f99ad); color: #3a4256;
+  box-shadow: 0 9px 0 #5b6378, 0 20px 46px -8px rgba(200,215,255,.55), 0 0 36px -6px rgba(220,230,255,.5);
+  text-shadow: 0 1px 0 rgba(255,255,255,.6); opacity: .88; }
+.deploy.haunted:not(.god):active, .deploy.haunted:not(.god).pressed { box-shadow: 0 1px 0 #5b6378, 0 8px 22px -8px rgba(200,215,255,.55); }
+.ghost-banner { margin: 16px auto 0; padding: 10px 14px; border-radius: 14px; max-width: 520px;
+  background: linear-gradient(135deg, rgba(200,210,240,.12), rgba(20,20,30,.6)); border: 1px dashed #5b6378;
+  color: #d6ddef; font: 600 14px/1.4 system-ui, sans-serif; }
+.ghost-banner[hidden] { display: none; }
+.ghost-banner b { color: #fff; }
+.ghost-banner .ghost-icon { display: inline-block; margin-right: 4px; animation: ghost-float 3s ease-in-out infinite; }
+@keyframes ghost-float { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-4px); opacity: .55; } }
+html.haunted .excuse.bad, html.haunted .excuse.ok { color: #d6ddef; text-shadow: 0 0 10px rgba(200,215,255,.45); }
+@media (prefers-reduced-motion: reduce) {
+  .ghost-banner .ghost-icon { animation: none; }
+}
