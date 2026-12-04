@@ -875,5 +875,93 @@
     });
   })();
   </script>
+  <script>
+  // Crickets: when nobody presses DEPLOY for 30 seconds, show "*chirp chirp*" and tiny crickets
+  // hopping along the bottom of the screen. Pressing the button scares them away. Preview with ?crickets=1.
+  (() => {
+    const btn = document.getElementById('deploy');
+    if (!btn) return;
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('crickets') === '1'; } catch { /* old browser */ }
+    const IDLE = force ? 3000 : 30000;
+    const LINES = [
+      '*chirp chirp* … nobody is deploying.',
+      '*cri-cri* The sound of a code freeze.',
+      '*chirp* … is this thing on?',
+      '*chirp chirp* Prod has never been this stable.',
+      '*chirp* The on-call engineer finally fell asleep.',
+      '*cri-cri-cri* Waiting for approval from someone on holiday.',
+      '*chirp chirp* Even the cron jobs are bored.',
+    ];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    const box = document.createElement('div');
+    box.className = 'crickets';
+    box.hidden = true;
+    const say = document.createElement('p');
+    say.className = 'crickets-say';
+    say.setAttribute('role', 'status');
+    box.append(say);
+    // Outside <body>, so the failure shake does not move the crickets.
+    document.documentElement.append(box);
+
+    let timer = 0, hideTimer = 0, showing = false;
+
+    function show() {
+      if (document.hidden || btn.disabled) { schedule(); return; }
+      clearTimeout(hideTimer);
+      box.querySelectorAll('.cricket').forEach((c) => c.remove());
+      say.textContent = '';
+      const chirp = document.createElement('span');
+      chirp.className = 'chirp';
+      chirp.setAttribute('aria-hidden', 'true');
+      chirp.textContent = '🦗 ';
+      say.append(chirp, pick(LINES));
+      const n = Math.max(3, Math.min(7, Math.round((window.innerWidth || 400) / 180)));
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('span');
+        c.className = 'cricket';
+        c.setAttribute('aria-hidden', 'true');
+        const dur = 11 + Math.random() * 9;
+        c.style.setProperty('--dur', dur.toFixed(1) + 's');
+        c.style.setProperty('--delay', (-Math.random() * dur).toFixed(1) + 's');
+        c.style.setProperty('--hop', (0.5 + Math.random() * 0.5).toFixed(2) + 's');
+        c.style.setProperty('--size', Math.round(14 + Math.random() * 8) + 'px');
+        c.style.setProperty('--still', Math.round(8 + (84 / n) * i) + 'vw');
+        c.style.bottom = Math.round(4 + Math.random() * 14) + 'px';
+        const e = document.createElement('i');
+        e.textContent = '🦗';
+        c.append(e);
+        box.append(c);
+      }
+      box.hidden = false;
+      void box.offsetWidth;
+      box.classList.add('show');
+      showing = true;
+    }
+
+    function hide() {
+      if (!showing) return;
+      showing = false;
+      box.classList.remove('show');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => { if (!showing) { box.hidden = true; say.textContent = ''; } }, 650);
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(show, IDLE);
+    }
+
+    function activity() { hide(); schedule(); }
+
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof Element && e.target.closest('#deploy')) activity();
+    }, true);
+    document.addEventListener('cronexcuse:deploy', activity);
+
+    schedule();
+  })();
+  </script>
 </body>
 </html>
