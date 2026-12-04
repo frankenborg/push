@@ -1,0 +1,10 @@
+/* Typewriter: excuses are typed out letter by letter, with a blinking cursor at the end.
+   The real text stays in the element (hidden while typing). The typed copy lives in a pseudo-element. */
+.excuse { position: relative; }
+.excuse.tw-typing { color: transparent !important; text-shadow: none !important; }
+.excuse.tw-typing::after { content: attr(data-tw) "\258D"; content: attr(data-tw) "\258D" / "";
+  position: absolute; inset: 0; color: var(--tw-c, #fff); pointer-events: none; }
+.excuse.tw-done::after { content: "\258D"; content: "\258D" / ""; display: inline-block; margin-left: .08em;
+  font-weight: 400; color: currentColor; animation: tw-blink 1s steps(1) infinite; }
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .excuse.tw-done::after { animation: none; } }
