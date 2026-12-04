@@ -30,6 +30,22 @@
     '🔥 Five nines promised them / we delivered only one / it was the wrong nine',
   ];
   const HAIKU_RATE = 0.3;
+  // Shakespearean errors: the Bard reviews the outage.
+  const BARD = [
+    '🎭 To deploy or not to deploy, that was the question. We chose wrongly.',
+    '🎭 Is this a stack trace I see before me? Its frames pointing toward my commit?',
+    '🎭 Something is rotten in the state of the database.',
+    '🎭 O DNS, DNS! Wherefore art thou DNS? Deny thy records and refuse thy name.',
+    '🎭 Now is the winter of our discontent, made glorious summer by this rollback. It also failed.',
+    '🎭 All the world\u2019s a stage, and staging was skipped entirely.',
+    '🎭 Friends, Romans, on-call engineers, lend me your pagers.',
+    '🎭 The fault, dear Brutus, is not in our stars, but in our YAML.',
+    '🎭 Out, damned bug! Out, I say! (It did not go out.)',
+    '🎭 Parting is such sweet sorrow, said the server, as it left the cluster.',
+    '🎭 Double, double, toil and trouble; prod is burning, servers rubble.',
+    '🎭 A rollback! A rollback! My kingdom for a rollback!',
+  ];
+  const BARD_RATE = 0.2;
   const CAT = [
     '🐈 Cat on keyboard. Commit message: "kkkkkkkkkkkkkkkk". Merged to main.',
     '🐈 Cat on keyboard. It sat on the button and refused to move. Prod is now a nap.',
@@ -70,7 +86,8 @@
       stats.total++; ok ? stats.ok++ : stats.bad++;
       try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch { /* private mode */ }
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
-      const list = catStomp ? CAT : ok ? GOOD : (Math.random() < HAIKU_RATE ? HAIKU : BAD);
+      const roll = Math.random();
+      const list = catStomp ? CAT : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
       out.textContent = pick(list) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
