@@ -963,5 +963,130 @@
     schedule();
   })();
   </script>
+  <script>
+  // Medal ceremony: every 10 successful deploys, an Olympic-style podium hands gold, silver and bronze
+  // to random "team members". Ceremony count saved in localStorage (cronexcuse.medals). Preview with ?medals=1.
+  (() => {
+    const KEY = 'cronexcuse.medals';
+    const EVERY = 10;
+    const TEAM = [
+      ['The Load Balancer', 'Balanced the load. Mostly onto one server.'],
+      ['The Rubber Duck', 'Listened to 400 bug reports without blinking.'],
+      ['The Intern', 'Fearlessly merged to main. Twice.'],
+      ['The Cron Job', 'Ran on time. For once. Nobody knows why.'],
+      ['DNS', 'Was not the problem this time. Allegedly.'],
+      ['The Flaky Test', 'Passed when it counted. Failed when it did not.'],
+      ['The Rollback Button', 'Never pressed. Always loved.'],
+      ['The On-Call Phone', 'Stayed silent all night. A hero.'],
+      ['The Coffee Machine', 'Single-handedly powered the sprint.'],
+      ['The Monitoring Dashboard', 'Stayed green. Possibly unplugged.'],
+      ['The YAML Whisperer', 'Found the missing two spaces.'],
+      ['The Stack Overflow Tab', 'Open since 2019. Still answering.'],
+      ['Kevin', 'Did something. It helped. Kevin is unsure what.'],
+      ['The Cache', 'Remembered everything. Including the wrong things.'],
+      ['The Senior Dev on Holiday', 'Unreachable, therefore blameless.'],
+      ['The CI Pipeline', 'Only took 47 minutes. A personal best.'],
+      ['The Retry Loop', 'Never gave up. Ever. Please stop it.'],
+      ['The Firewall', 'Let the good packets in. Probably.'],
+    ];
+    const ANTHEMS = [
+      '♪ The national anthem of Prod plays: a single dial-up modem ♪',
+      '♪ A choir of server fans hums in perfect harmony ♪',
+      '♪ The pager beeps the anthem in Morse code ♪',
+      '♪ Smooth Jazz Deploy Vol. 3, played very slowly ♪',
+    ];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('medals') === '1'; } catch { /* old browser */ }
+
+    let held = 0;
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s.held === 'number' && s.held >= 0) held = Math.floor(s.held);
+    } catch { /* no ceremonies yet */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ held })); } catch { /* private mode */ } };
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('div', 'medals');
+    box.hidden = true;
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'medals-title');
+    const card = el('div', 'medals-card');
+    const head = el('p', 'medals-head');
+    const title = el('p', 'medals-title', '🏅 Medal ceremony');
+    title.id = 'medals-title';
+    const sub = el('p', 'medals-sub');
+    const podium = el('ol', 'medals-podium');
+    const anthem = el('p', 'medals-anthem');
+    const close = el('button', 'medals-close', '🎉 Back to breaking prod');
+    close.type = 'button';
+    card.append(head, title, sub, podium, anthem, close);
+    box.append(card);
+    // Outside <body>, so the failure shake does not move the podium.
+    document.documentElement.append(box);
+
+    let back = null;
+    function hide() {
+      if (box.hidden) return;
+      box.hidden = true;
+      box.classList.remove('go');
+      const b = back || document.getElementById('deploy');
+      if (b && typeof b.focus === 'function') { try { b.focus({ preventScroll: true }); } catch { /* ignore */ } }
+    }
+    close.addEventListener('click', hide);
+    box.addEventListener('click', (e) => { if (e.target === box) hide(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+
+    function ceremony(ok) {
+      held++;
+      save();
+      const pool = TEAM.slice();
+      const w = [];
+      for (let i = 0; i < 3; i++) w.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      const places = [
+        ['gold', '🥇', 'Gold', '1', w[0]],
+        ['silver', '🥈', 'Silver', '2', w[1]],
+        ['bronze', '🥉', 'Bronze', '3', w[2]],
+      ];
+      head.textContent = `Ceremony #${held}`;
+      sub.textContent = `${ok} successful deploys! The committee has chosen its champions.`;
+      podium.textContent = '';
+      // Visual order: silver, gold, bronze.
+      [places[1], places[0], places[2]].forEach(([cls, medal, label, n, [name, why]]) => {
+        const li = el('li', 'medals-spot ' + cls);
+        li.setAttribute('aria-label', `${label} medal: ${name}. ${why}`);
+        const m = el('span', 'medals-medal', medal);
+        const nm = el('p', 'medals-name', name);
+        const wy = el('p', 'medals-why', why);
+        const block = el('div', 'medals-block', n);
+        [m, nm, wy, block].forEach((x) => x.setAttribute('aria-hidden', 'true'));
+        li.append(m, nm, wy, block);
+        podium.append(li);
+      });
+      anthem.textContent = pick(ANTHEMS);
+      back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      box.hidden = false;
+      box.classList.remove('go');
+      void box.offsetWidth;
+      box.classList.add('go');
+      try { close.focus({ preventScroll: true }); } catch { close.focus(); }
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      if (!e.detail || !e.detail.ok) return;
+      let ok = 0;
+      try {
+        const s = JSON.parse(localStorage.getItem('cronexcuse.stats') || '{}');
+        if (s && typeof s.ok === 'number') ok = Math.floor(s.ok);
+      } catch { /* no stats */ }
+      if (force || (ok > 0 && ok % EVERY === 0)) {
+        force = false;
+        ceremony(ok);
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
