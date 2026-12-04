@@ -1,0 +1,29 @@
+/* Butter the toast: a tiny slice in the top-right corner. Nobody asked for this. */
+.bread { position: fixed; right: 10px; top: 42px; z-index: 45; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }
+.bread-slice { pointer-events: auto; position: relative; width: 46px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+.bread-slice:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; border-radius: 10px; }
+.bread-crust { position: absolute; inset: 0; border-radius: 22px 22px 7px 7px / 18px 18px 7px 7px; background: var(--crust, #b57a3a);
+  transition: background-color .6s; }
+.bread-crumb { position: absolute; inset: 4px; border-radius: 18px 18px 4px 4px / 14px 14px 4px 4px; background: var(--crumb, #f0cf94);
+  transition: background-color .6s; }
+.bread-butter { position: absolute; left: 50%; top: 56%; width: var(--bw, 0px); height: var(--bh, 0px); border-radius: 40% 55% 45% 50%;
+  background: var(--butter, #ffe27a); box-shadow: inset 0 -2px 0 rgba(200,150,20,.35); transform: translate(-50%, -50%) rotate(-6deg);
+  opacity: var(--bo, 0); transition: width .5s, height .5s, opacity .5s, background-color .6s; }
+.bread-smoke { position: absolute; left: 8px; right: 8px; top: -14px; display: flex; justify-content: space-around; opacity: 0; }
+.bread-smoke i { display: block; width: 4px; height: 12px; border-radius: 4px; background: rgba(200,200,200,.45); }
+.bread.smoking .bread-smoke { opacity: 1; }
+.bread.smoking .bread-smoke i { animation: bread-smoke 1.4s ease-in-out infinite; }
+.bread.smoking .bread-smoke i:nth-child(2) { animation-delay: .45s; }
+.bread.smoking .bread-smoke i:nth-child(3) { animation-delay: .9s; }
+@keyframes bread-smoke { 0% { transform: translateY(6px) scaleY(.6); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-8px) scaleY(1.1); opacity: 0; } }
+.bread.pop .bread-slice { animation: bread-pop .45s ease-out; }
+@keyframes bread-pop { 0% { transform: translateY(0); } 40% { transform: translateY(-8px); } 100% { transform: none; } }
+.bread-note { pointer-events: auto; order: -1; max-width: min(220px, 60vw); margin: 4px 0 0; padding: 7px 10px; border-radius: 12px;
+  background: #fff3d6; color: #111; font: 600 13px/1.35 system-ui, sans-serif; text-align: left; box-shadow: 0 8px 20px -8px rgba(0,0,0,.7);
+  opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; visibility: hidden; }
+.bread.talk .bread-note { opacity: 1; transform: none; visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .bread.smoking .bread-smoke i, .bread.pop .bread-slice { animation: none; }
+  .bread-note, .bread-butter, .bread-crust, .bread-crumb { transition: none; }
+}
