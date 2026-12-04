@@ -1,0 +1,20 @@
+/* Excuse voting: thumbs-up the current excuse, favourite shown under the stats */
+.vote-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; }
+.vote-row[hidden] { display: none; }
+.vote-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; min-height: 44px; border-radius: 99px;
+  border: 1px solid #333; background: #141414; color: #ddd; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vote-btn:hover:not(:disabled) { border-color: #FFB06D; }
+.vote-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.vote-btn[aria-pressed="true"] { background: linear-gradient(90deg, #FF7369, #FFB06D); color: #111; border-color: transparent; cursor: default; }
+.vote-btn.pop { animation: vote-pop .45s ease-out; }
+@keyframes vote-pop { 0% { transform: scale(.85); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+.vote-count { font-size: 12px; color: #888; }
+.vote-count:empty { display: none; }
+.fav { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: #171717; border: 1px solid #262626; text-align: left; }
+.fav-head { margin: 0; font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: .08em; }
+.fav-text { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.fav-text.empty { font-weight: 500; font-style: italic; color: #888; }
+.fav-meta { margin: 4px 0 0; font-size: 12px; color: #FFB06D; }
+.fav-meta:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .vote-btn.pop { animation: none; } }
