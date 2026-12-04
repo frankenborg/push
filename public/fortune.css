@@ -1,0 +1,25 @@
+/* Fortune cookie: cracks open after every successful deploy */
+.fortune { display: flex; align-items: center; gap: 14px; margin: 18px 0 0; padding: 14px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, #2a1d10, #161616); border: 1px solid #4a3418; text-align: left; }
+.fortune[hidden] { display: none; }
+.fortune-cookie { position: relative; flex: none; width: 58px; height: 52px; }
+.fortune-half { position: absolute; top: 6px; font-size: 40px; line-height: 1; }
+.fortune-half.l { left: 0; clip-path: inset(0 50% 0 0); }
+.fortune-half.r { left: 0; clip-path: inset(0 0 0 50%); }
+.fortune.crack .fortune-half.l { animation: fortune-left .7s ease-out forwards; }
+.fortune.crack .fortune-half.r { animation: fortune-right .7s ease-out forwards; }
+@keyframes fortune-left { 0% { transform: none; } 25% { transform: rotate(4deg); } 100% { transform: translate(-6px, 4px) rotate(-22deg); } }
+@keyframes fortune-right { 0% { transform: none; } 25% { transform: rotate(-4deg); } 100% { transform: translate(6px, 4px) rotate(22deg); } }
+.fortune-body { min-width: 0; flex: 1; }
+.fortune-head { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #FFB06D; }
+.fortune-slip { margin: 0; padding: 8px 12px; border-radius: 3px; background: #fbf7ec; color: #2a1d10;
+  font: 600 15px/1.4 Georgia, "Times New Roman", serif; box-shadow: 0 6px 16px -8px rgba(0,0,0,.9); }
+.fortune.crack .fortune-slip { animation: fortune-slip .6s ease-out .35s both; }
+@keyframes fortune-slip { 0% { opacity: 0; transform: scaleX(.2); } 100% { opacity: 1; transform: none; } }
+.fortune-lucky { margin: 6px 0 0; font-size: 12px; color: #b99b78; }
+.fortune-lucky b { color: #FFB06D; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .fortune.crack .fortune-half.l, .fortune.crack .fortune-half.r, .fortune.crack .fortune-slip { animation: none; }
+  .fortune.crack .fortune-half.l { transform: translate(-6px, 4px) rotate(-22deg); }
+  .fortune.crack .fortune-half.r { transform: translate(6px, 4px) rotate(22deg); }
+}
