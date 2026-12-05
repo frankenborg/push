@@ -157,6 +157,9 @@
     delete btn.dataset.catMs;
     const wizard = btn.dataset.wizard === '1';
     delete btn.dataset.wizard;
+    // Planet alignment (set by the planets card in index.html): one deploy with double success odds.
+    const cosmic = btn.dataset.cosmic === '1';
+    delete btn.dataset.cosmic;
     // Destination (set by destination.js): own success rate and excuses. Prod keeps the classic lists.
     let dest = null;
     try { dest = window.CronExcuseDest && window.CronExcuseDest.current ? window.CronExcuseDest.current() : null; } catch { dest = null; }
@@ -176,7 +179,7 @@
       // Shop upgrades (set by shop.js) nudge the odds a little.
       const shopN = Number(btn.dataset.shop);
       const shopK = Number.isFinite(shopN) && shopN > 0 ? Math.min(1.5, shopN) : 1;
-      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK);
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK * (cosmic ? 2 : 1));
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
       const ok = god || wizard || (!catStomp && Math.random() < rate);
@@ -192,7 +195,7 @@
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
-      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod', wizard } }));
+      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod', wizard, cosmic } }));
     }, wait);
   });
   showStats();

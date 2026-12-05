@@ -2021,5 +2021,148 @@
     apply();
   })();
   </script>
+  <script>
+  // Planet alignment bonus: three planets drift along their orbits at the top of the page.
+  // When all three line up, the next deploy gets a cosmic bonus (double success odds, read by game.js
+  // through data-cosmic) and a starry animation. State in localStorage (cronexcuse.planets). Preview with ?planets=1.
+  (() => {
+    const KEY = 'cronexcuse.planets';
+    const SLOTS = 4;
+    const IDLE_MS = 15000;
+    const btn = document.getElementById('deploy');
+    const stage = document.querySelector('.stage');
+    if (!btn || !stage) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const PLANETS = [
+      { id: 'mercury', name: 'Mercury' },
+      { id: 'mars', name: 'Mars' },
+      { id: 'jupiter', name: 'Jupiter' },
+    ];
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('planets') === '1'; } catch { /* old browser */ }
+
+    const st = { pos: [0, 1, 2], armed: false, aligned: 0, bonuses: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        if (Array.isArray(s.pos) && s.pos.length === 3 && s.pos.every((p) => Number.isInteger(p) && p >= 0 && p < SLOTS)) st.pos = s.pos.slice();
+        st.armed = !!s.armed;
+        if (typeof s.aligned === 'number' && s.aligned >= 0) st.aligned = Math.floor(s.aligned);
+        if (typeof s.bonuses === 'number' && s.bonuses >= 0) st.bonuses = Math.floor(s.bonuses);
+      }
+    } catch { /* empty sky */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('section', 'planets');
+    box.setAttribute('aria-label', 'Planet alignment');
+    const sky = el('div', 'planets-sky');
+    sky.setAttribute('role', 'img');
+    sky.style.setProperty('--n', String(SLOTS));
+    const beam = el('span', 'planets-beam');
+    beam.setAttribute('aria-hidden', 'true');
+    sky.append(beam);
+    const dots = PLANETS.map((p) => {
+      const lane = el('div', 'planets-lane');
+      lane.setAttribute('aria-hidden', 'true');
+      const dot = el('span', 'planet planet-' + p.id);
+      dot.title = p.name;
+      lane.append(dot);
+      sky.append(lane);
+      return dot;
+    });
+    const msg = el('p', 'planets-msg');
+    msg.setAttribute('role', 'status');
+    box.append(sky, msg);
+    const eyebrow = stage.querySelector('.eyebrow');
+    if (eyebrow) stage.insertBefore(box, eyebrow); else stage.insertBefore(box, stage.firstChild);
+
+    const isAligned = () => st.pos.every((p) => p === st.pos[0]);
+    const idleText = () => '🔭 Planets drifting. When all three line up, your next deploy gets a cosmic bonus.';
+
+    function render() {
+      dots.forEach((d, i) => d.style.setProperty('--slot', String(st.pos[i])));
+      beam.style.setProperty('--slot', String(st.pos[0]));
+      box.classList.toggle('aligned', st.armed);
+      document.documentElement.classList.toggle('cosmic-armed', st.armed);
+      if (st.armed) btn.dataset.cosmic = '1';
+      sky.setAttribute('aria-label', st.armed
+        ? 'Mercury, Mars and Jupiter are perfectly aligned. Cosmic bonus ready.'
+        : 'Mercury, Mars and Jupiter drifting out of line.');
+    }
+
+    function roll() {
+      if (st.armed) return;
+      if (force) {
+        force = false;
+        const s = Math.floor(Math.random() * SLOTS);
+        st.pos = [s, s, s];
+      } else {
+        st.pos = st.pos.map(() => Math.floor(Math.random() * SLOTS));
+      }
+      if (isAligned()) {
+        st.armed = true;
+        st.aligned++;
+        msg.textContent = `🌌 The planets have aligned (alignment #${st.aligned})! Your next deploy gets a cosmic bonus: double success odds.`;
+      } else {
+        msg.textContent = idleText();
+      }
+      save();
+      render();
+    }
+
+    function starfall() {
+      if (calm.matches) return;
+      const layer = el('div', 'cosmic-stars');
+      layer.setAttribute('aria-hidden', 'true');
+      // Outside <body>, so the failure shake does not move the sky.
+      document.documentElement.append(layer);
+      for (let i = 0; i < 60; i++) {
+        const s = el('span', 'cosmic-star', pick(['✦', '✧', '⋆', '✶', '·']));
+        s.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+        s.style.top = (Math.random() * 100).toFixed(1) + 'vh';
+        s.style.fontSize = Math.round(10 + Math.random() * 18) + 'px';
+        s.style.setProperty('--delay', (Math.random() * 1.2).toFixed(2) + 's');
+        layer.append(s);
+      }
+      for (let i = 0; i < 5; i++) {
+        const s = el('span', 'cosmic-shoot', '🌠');
+        s.style.left = (10 + Math.random() * 70).toFixed(1) + 'vw';
+        s.style.top = (Math.random() * 40).toFixed(1) + 'vh';
+        s.style.setProperty('--delay', (Math.random() * 1.4).toFixed(2) + 's');
+        layer.append(s);
+      }
+      setTimeout(() => layer.remove(), 3400);
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      const d = e.detail || {};
+      if (d.cosmic) {
+        st.armed = false;
+        st.bonuses++;
+        starfall();
+        roll();
+        msg.textContent = d.ok
+          ? `✨ Cosmic bonus delivered! The stars shipped it for you (bonus #${st.bonuses}). The planets drift apart again.`
+          : `☄️ Even with the cosmos on your side, prod fell over (bonus #${st.bonuses}). Astrologers are baffled.`;
+        return;
+      }
+      if (st.armed) { btn.dataset.cosmic = '1'; return; }
+      roll();
+    });
+
+    setInterval(() => {
+      if (document.hidden || st.armed || btn.disabled) return;
+      roll();
+    }, IDLE_MS);
+
+    render();
+    if (st.armed) msg.textContent = '🌌 The planets are still aligned. Your next deploy gets a cosmic bonus.';
+    else if (force) setTimeout(roll, 1200);
+    else msg.textContent = idleText();
+  })();
+  </script>
 </body>
 </html>
