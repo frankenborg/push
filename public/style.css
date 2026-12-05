@@ -506,3 +506,29 @@ html.cosmic-armed .deploy { box-shadow: 0 9px 0 #6e0d07, 0 0 34px 6px rgba(140,1
   .planets.aligned .planets-beam { animation: none; }
   .cosmic-stars { display: none; }
 }
+/* Mood ring: a glowing ring around the deploy button, coloured by the last 10 deploys */
+.mood-wrap { position: relative; display: block; isolation: isolate; }
+.mood-ring { position: absolute; inset: -8px -8px -17px; z-index: -1; border-radius: 28px; pointer-events: none;
+  --m1: #3fd98a; --m2: #1f9e63; --m3: #9ff5c8; --speed: 4s;
+  background: conic-gradient(from 0deg, var(--m1), var(--m2), var(--m3), var(--m1), var(--m2), var(--m3), var(--m1));
+  box-shadow: 0 0 22px 2px color-mix(in srgb, var(--m1) 55%, transparent);
+  transition: box-shadow .6s, filter .6s;
+  animation: mood-pulse var(--speed) ease-in-out infinite; }
+.mood-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 24px; background: #0b0b0b; opacity: .55; }
+.mood-wrap[data-mood="calm"] .mood-ring { --m1: #3fd98a; --m2: #1f9e63; --m3: #9ff5c8; --speed: 5s; }
+.mood-wrap[data-mood="nervous"] .mood-ring { --m1: #ffd84a; --m2: #d8a10f; --m3: #fff1a6; --speed: 2.2s; }
+.mood-wrap[data-mood="panic"] .mood-ring { --m1: #ff3b30; --m2: #b3170e; --m3: #ff9a8f; --speed: .8s; }
+.mood-wrap[data-mood="acceptance"] .mood-ring { --m1: #a46bff; --m2: #6a35c9; --m3: #dcc4ff; --speed: 7s; }
+.mood-wrap.shift .mood-ring { animation: mood-shift .7s ease-out, mood-pulse var(--speed) ease-in-out .7s infinite; }
+@keyframes mood-pulse { 0%, 100% { filter: brightness(.9) saturate(1); } 50% { filter: brightness(1.25) saturate(1.3); } }
+@keyframes mood-shift { 0% { transform: scale(.96); filter: brightness(2); } 100% { transform: none; filter: brightness(1); } }
+.mood-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 24px 0 0;
+  font-size: 13px; font-weight: 700; color: #ccc; }
+.mood-name { color: var(--mc, #6ee7a0); }
+.mood-dots { display: inline-flex; gap: 3px; }
+.mood-dots i { width: 8px; height: 8px; border-radius: 50%; background: #2a2a2a; }
+.mood-dots i.ok { background: #6ee7a0; }
+.mood-dots i.bad { background: #ff5a4f; }
+@media (prefers-reduced-motion: reduce) {
+  .mood-ring, .mood-wrap.shift .mood-ring { animation: none; transition: none; }
+}

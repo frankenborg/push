@@ -2164,5 +2164,88 @@
     else msg.textContent = idleText();
   })();
   </script>
+  <script>
+  // Mood ring: a ring around the DEPLOY button whose colour shows the team's mood based on the last 10 deploys.
+  // 0-2 outages: calm (green), 3-5: nervous (yellow), 6-8: panic (red), 9-10: acceptance (purple).
+  // History saved in localStorage (cronexcuse.mood).
+  (() => {
+    const KEY = 'cronexcuse.mood';
+    const N = 10;
+    const btn = document.getElementById('deploy');
+    if (!btn || !btn.parentNode) return;
+
+    let hist = [];
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && Array.isArray(s.hist)) hist = s.hist.filter((v) => v === 1 || v === 0).slice(-N);
+    } catch { /* fresh ring */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ hist })); } catch { /* private mode */ } };
+
+    const MOODS = {
+      calm: { name: 'Calm', icon: '😌', color: '#6ee7a0' },
+      nervous: { name: 'Nervous', icon: '😬', color: '#ffd84a' },
+      panic: { name: 'Panic', icon: '😱', color: '#ff5a4f' },
+      acceptance: { name: 'Acceptance', icon: '🫠', color: '#c9a6ff' },
+    };
+    const moodOf = (fails) => fails >= 9 ? 'acceptance' : fails >= 6 ? 'panic' : fails >= 3 ? 'nervous' : 'calm';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'mood-wrap';
+    const ring = document.createElement('span');
+    ring.className = 'mood-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    btn.parentNode.insertBefore(wrap, btn);
+    wrap.append(ring, btn);
+
+    const label = document.createElement('p');
+    label.className = 'mood-label';
+    label.setAttribute('role', 'status');
+    const text = document.createElement('span');
+    const name = document.createElement('span');
+    name.className = 'mood-name';
+    const dots = document.createElement('span');
+    dots.className = 'mood-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    label.append(text, name, dots);
+    wrap.insertAdjacentElement('afterend', label);
+
+    let current = '';
+    function render(animate) {
+      const fails = hist.filter((v) => v === 0).length;
+      const m = moodOf(fails);
+      const info = MOODS[m];
+      wrap.dataset.mood = m;
+      label.style.setProperty('--mc', info.color);
+      text.textContent = '💍 Team mood:';
+      name.textContent = `${info.icon} ${info.name}`;
+      label.setAttribute('aria-label', hist.length
+        ? `Team mood: ${info.name}. ${fails} of the last ${hist.length} deploys failed.`
+        : 'Team mood: Calm. No deploys yet.');
+      dots.textContent = '';
+      for (let i = 0; i < N; i++) {
+        const d = document.createElement('i');
+        const v = hist[i];
+        if (v === 1) d.className = 'ok';
+        else if (v === 0) d.className = 'bad';
+        dots.append(d);
+      }
+      if (animate && m !== current) {
+        wrap.classList.remove('shift');
+        void wrap.offsetWidth;
+        wrap.classList.add('shift');
+      }
+      current = m;
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      hist.push(e.detail && e.detail.ok ? 1 : 0);
+      if (hist.length > N) hist = hist.slice(-N);
+      save();
+      render(true);
+    });
+
+    render(false);
+  })();
+  </script>
 </body>
 </html>
