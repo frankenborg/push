@@ -581,3 +581,37 @@ html.retro .deploy[data-lunch="1"]::before { text-transform: uppercase; }
   background: #141414; color: #eee; font: 500 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 .share-text[hidden] { display: none; }
 .share-text:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; }
+/* Bendy the paperclip assistant (original design): Friday deploy "help" */
+.clip { position: fixed; right: 12px; bottom: 14px; z-index: 60; display: flex; align-items: flex-end; gap: 6px;
+  pointer-events: none; font: 400 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.clip > * { pointer-events: auto; }
+.clip-bubble { position: relative; width: min(280px, calc(100vw - 96px)); margin: 0 0 40px; padding: 12px 14px;
+  border-radius: 14px; background: #fff7c9; color: #2a2414; border: 2px solid #3a3320; text-align: left;
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.9); }
+.clip-bubble[hidden] { display: none; }
+.clip-bubble::after { content: ""; position: absolute; right: -12px; bottom: 18px; border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent; border-left: 11px solid #3a3320; }
+.clip-name { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8a6a10; }
+.clip-say { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.clip-actions { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+.clip-actions:empty { display: none; }
+.clip-actions button { min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid #b9a660; background: #fffdf0;
+  color: #2a2414; font: 700 14px/1.2 system-ui, sans-serif; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clip-actions button:first-child { background: linear-gradient(90deg, #FF7369, #FFB06D); border-color: transparent; color: #111; }
+.clip-actions button:hover { border-color: #3a3320; }
+.clip-actions button:focus-visible, .clip-char:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+.clip-char { flex: none; width: 58px; height: 88px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; border-radius: 14px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+.clip-char svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.clip.muted .clip-char { width: 36px; height: 54px; opacity: .55; }
+.clip.muted .clip-char:hover, .clip.muted .clip-char:focus-visible { opacity: 1; }
+.clip.pop .clip-char { animation: clip-boing .7s cubic-bezier(.34,1.56,.64,1); }
+.clip.pop .clip-bubble { animation: clip-in .35s ease-out; }
+.clip-char .clip-brows { transform-origin: 30px 30px; }
+.clip.pop .clip-brows { animation: clip-brows .7s ease-in-out 2; }
+@keyframes clip-boing { 0% { transform: translateY(30px) scale(.6); } 60% { transform: translateY(-8px) rotate(-6deg); } 100% { transform: none; } }
+@keyframes clip-in { from { opacity: 0; transform: translateY(8px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes clip-brows { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .clip.pop .clip-char, .clip.pop .clip-bubble, .clip.pop .clip-brows { animation: none; }
+}

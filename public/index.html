@@ -2535,5 +2535,162 @@
     });
   })();
   </script>
+  <script>
+  // Bendy, an original paperclip assistant. Offers (useless) help when you try to deploy on a Friday.
+  // Pops up on Fridays after load, after your first deploy of a visit, and now and then after outages.
+  // Mute choice saved in localStorage (cronexcuse.paperclip). Preview with ?paperclip=1.
+  (() => {
+    const KEY = 'cronexcuse.paperclip';
+    const btn = document.getElementById('deploy');
+    if (!btn) return;
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('paperclip') === '1'; } catch { /* old browser */ }
+
+    const st = { muted: false, helped: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        st.muted = !!s.muted;
+        if (typeof s.helped === 'number' && s.helped >= 0) st.helped = Math.floor(s.helped);
+      }
+    } catch { /* new assistant */ }
+    if (force) st.muted = false;
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+    const FRIDAY = 'It looks like you are trying to deploy on a Friday. Would you like help?';
+    const TIPS = [
+      'Tip: if you deploy at 16:59, the outage technically happens next week. Not your problem!',
+      'Tip: tests are just opinions. Prod is the only honest reviewer.',
+      'Tip: try turning the cloud off and on again. All of it.',
+      'Tip: rename the branch to "hotfix". Hotfixes cannot fail. It is in the name.',
+      'Tip: set your status to "Out of office" BEFORE you press the button.',
+      'Tip: if nobody is monitoring, nothing is down. I am a paperclip, not a lawyer.',
+      'Tip: it is probably DNS. It is always DNS. I have prepared a sad face for you: ☹',
+      'Tip: write the post-mortem first. Saves time later.',
+      'Tip: the rollback plan is to look surprised.',
+      'Tip: I have bent myself into the shape of a rollback button. It does nothing.',
+    ];
+    const FAILS = [
+      'It looks like prod is on fire. Would you like help writing an excuse?',
+      'It looks like you are writing a post-mortem. Would you like me to blame the intern?',
+      'It looks like the pager is ringing. Would you like help ignoring it?',
+      'It looks like you broke everything. Would you like to try it again, but faster?',
+      'It looks like DNS. Would you like me to say it is not DNS? (It is DNS.)',
+    ];
+    const NOPE = [
+      'Okay! I will be right here. Watching. Bending.',
+      'No problem. I am sure this Friday deploy will be fine. 📎',
+      'Understood. I will just quietly update your résumé.',
+    ];
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const root = el('aside', 'clip');
+    root.setAttribute('aria-label', 'Bendy, the paperclip deploy assistant');
+    const bubble = el('div', 'clip-bubble');
+    bubble.hidden = true;
+    bubble.id = 'clip-bubble';
+    const name = el('p', 'clip-name', '📎 Bendy says');
+    name.setAttribute('aria-hidden', 'true');
+    const say = el('p', 'clip-say');
+    say.setAttribute('aria-live', 'polite');
+    const actions = el('div', 'clip-actions');
+    bubble.append(name, say, actions);
+    const char = el('button', 'clip-char');
+    char.type = 'button';
+    char.setAttribute('aria-controls', 'clip-bubble');
+    // Static drawing only (no user data).
+    char.innerHTML = '<svg viewBox="0 0 60 100" aria-hidden="true" focusable="false">'
+      + '<path d="M20 90V22a13 13 0 0 1 26 0v56a8 8 0 0 1-16 0V34" fill="none" stroke="#5b6573" stroke-width="7" stroke-linecap="round"/>'
+      + '<path d="M20 90V22a13 13 0 0 1 26 0v56a8 8 0 0 1-16 0V34" fill="none" stroke="#d3dae4" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<g class="clip-brows" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"><path d="M14 27l10-3"/><path d="M36 24l10 3"/></g>'
+      + '<ellipse cx="20" cy="38" rx="8" ry="9" fill="#fff" stroke="#2a2a2a" stroke-width="1.5"/>'
+      + '<ellipse cx="40" cy="38" rx="8" ry="9" fill="#fff" stroke="#2a2a2a" stroke-width="1.5"/>'
+      + '<circle cx="22" cy="40" r="3.5" fill="#1a1a1a"/><circle cx="42" cy="40" r="3.5" fill="#1a1a1a"/>'
+      + '<circle cx="23" cy="38.6" r="1.1" fill="#fff"/><circle cx="43" cy="38.6" r="1.1" fill="#fff"/>'
+      + '</svg>';
+    root.append(bubble, char);
+    // Outside <body>, so the failure shake does not move Bendy.
+    document.documentElement.append(root);
+
+    let hideTimer = 0, lastPop = 0, deploys = 0;
+
+    function label() {
+      const open = !bubble.hidden;
+      char.setAttribute('aria-expanded', open ? 'true' : 'false');
+      char.setAttribute('aria-label', open ? 'Bendy the paperclip: tap to close' : 'Bendy the paperclip assistant: tap for Friday deploy help');
+      root.classList.toggle('muted', st.muted && !open);
+    }
+
+    function show(text, list, autoHide) {
+      clearTimeout(hideTimer);
+      say.textContent = text;
+      actions.textContent = '';
+      (list || []).forEach(([t, fn]) => {
+        const b = el('button', '', t);
+        b.type = 'button';
+        b.addEventListener('click', fn);
+        actions.append(b);
+      });
+      bubble.hidden = false;
+      lastPop = Date.now();
+      root.classList.remove('pop');
+      void root.offsetWidth;
+      root.classList.add('pop');
+      label();
+      if (autoHide) hideTimer = setTimeout(hide, autoHide);
+    }
+
+    function hide() {
+      clearTimeout(hideTimer);
+      const hadFocus = bubble.contains(document.activeElement);
+      bubble.hidden = true;
+      root.classList.remove('pop');
+      label();
+      if (hadFocus) { try { char.focus({ preventScroll: true }); } catch { /* ignore */ } }
+    }
+
+    function help() {
+      st.helped++;
+      save();
+      show(pick(TIPS) + (st.helped > 1 ? ` (Help given: ${st.helped}. Usefulness: 0.)` : ''), [
+        ['🚀 Deploy it for me', () => { hide(); if (!btn.disabled) btn.click(); }],
+        ['💡 Another tip', help],
+        ['Close', hide],
+      ]);
+    }
+    function no() { show(pick(NOPE), [], 2600); }
+    function mute() {
+      st.muted = true;
+      save();
+      show('Fine. I will be in the corner. Tap me if you change your mind. 📎', [], 3000);
+    }
+    function offer(text) {
+      show(text || FRIDAY, [['Yes, help me', help], ['No thanks', no], ['Don\u2019t show again', mute]]);
+    }
+
+    char.addEventListener('click', () => {
+      if (!bubble.hidden) { hide(); return; }
+      if (st.muted) { st.muted = false; save(); }
+      offer();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) hide(); });
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      deploys++;
+      if (st.muted || !bubble.hidden) return;
+      const ok = !!(e.detail && e.detail.ok);
+      if (deploys === 1) { setTimeout(() => { if (!st.muted && bubble.hidden) offer(); }, 900); return; }
+      if (!ok && Date.now() - lastPop > 45000 && Math.random() < 0.25) {
+        show(pick(FAILS), [['Yes please', help], ['No', no]], 15000);
+      }
+    });
+
+    label();
+    const friday = force || new Date().getDay() === 5;
+    if (friday && !st.muted) setTimeout(() => { if (bubble.hidden && !st.muted) offer(); }, force ? 1200 : 4000);
+  })();
+  </script>
 </body>
 </html>
