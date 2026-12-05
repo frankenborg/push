@@ -2247,5 +2247,127 @@
     render(false);
   })();
   </script>
+  <script>
+  // Kevin the intern: a little character with a speech bubble under the excuse.
+  // After failures he apologises, and his explanations get more unhinged the longer the failure streak.
+  // State in localStorage (cronexcuse.kevin). Purely cosmetic: does not change deploy odds.
+  (() => {
+    const KEY = 'cronexcuse.kevin';
+    const out = document.getElementById('excuse');
+    if (!out) return;
+
+    const LEVELS = [
+      { face: '😅', mood: 'Apologetic', lines: [
+        'Oh no. Sorry. That might have been me. I pushed a tiny fix. It was very tiny.',
+        'So sorry! I think I left a console.log in there. Or a few hundred.',
+        'My bad, my bad. I thought "prod" was short for "probably fine".',
+        'Sorry! I updated one dependency. It updated forty more. They are all angry.',
+        'I am so sorry. I copied the fix from Stack Overflow, but from the question, not the answer.',
+        'Apologies! I ran the tests. Well, I looked at them. They looked fine.',
+      ] },
+      { face: '😰', mood: 'Nervous', lines: [
+        'Okay, in my defence, the YAML started it. It had tabs. I saw them. They saw me.',
+        'I may have restarted the server by unplugging it. To be fair, it is a very convincing plug.',
+        'Funny story: I named a variable "data2_final_REAL". Then I named another one the same.',
+        'I asked the AI to fix it. It apologised too. Now we are both apologising and nothing works.',
+        'The deploy script said "are you sure?" and I felt very sure at the time.',
+        'I think I force-pushed my feelings onto main.',
+      ] },
+      { face: '🫨', mood: 'Unhinged', lines: [
+        'The database is not down. It is simply choosing peace. I respect that. I envy that.',
+        'I have been talking to the cron job. It says Friday is a social construct. I believe it now.',
+        'I renamed every server to Kevin. For morale. Now nobody knows which Kevin is broken. Is it me?',
+        'Listen. LISTEN. The bugs were already there. I simply invited them to the surface.',
+        'I traced the error back to 1970. Specifically to January 1st. Midnight. It is always midnight.',
+        'The load balancer and I had a disagreement. It balanced. I did not.',
+        'I have read the logs so long the logs started reading me back.',
+      ] },
+      { face: '🤯', mood: 'Ascended', lines: [
+        'I am no longer the intern. I am the outage. The outage is me. We deploy as one.',
+        'I have replaced our monitoring with a single scented candle. If it smells like smoke, prod is down.',
+        'The rubber duck told me everything. I cannot repeat what it said. It quacked in hexadecimal.',
+        'I rolled back so far I met the dinosaurs. They also use DNS. It is also their problem.',
+        'Do not worry. I wrote a script that fixes everything. It deletes the concept of "wrong".',
+        'Every failure is just a success that has not been invoiced yet. I learned this in a dream about Kubernetes.',
+        'I now live inside the CI pipeline. It is warm. Please send coffee through port 443.',
+        'There is no prod. There was never prod. There is only Kevin, and the button, and the screaming.',
+      ] },
+    ];
+    const RELIEF = [
+      'It… worked? Was that me? Please do not touch anything. Including me.',
+      'Success! I did nothing and it was perfect. Lesson learned.',
+      'Oh thank goodness. I will just sit here very quietly and not commit anything.',
+      'It deployed! I am telling my mum.',
+      'Green! I am adding "zero downtime" to my LinkedIn.',
+    ];
+    const levelOf = (s) => (s >= 10 ? 3 : s >= 6 ? 2 : s >= 3 ? 1 : 0);
+    const pick = (l, avoid) => {
+      let x, tries = 0;
+      do { x = l[Math.floor(Math.random() * l.length)]; tries++; } while (x === avoid && l.length > 1 && tries < 10);
+      return x;
+    };
+
+    const st = { streak: 0, sorries: 0, last: '', ok: false };
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        if (typeof s.streak === 'number' && s.streak >= 0) st.streak = Math.floor(s.streak);
+        if (typeof s.sorries === 'number' && s.sorries >= 0) st.sorries = Math.floor(s.sorries);
+        if (typeof s.last === 'string') st.last = s.last.slice(0, 300);
+        st.ok = !!s.ok;
+      }
+    } catch { /* new intern */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('aside', 'kevin');
+    box.setAttribute('aria-label', 'Kevin the intern');
+    const who = el('div', 'kevin-who');
+    const face = el('span', 'kevin-face');
+    face.setAttribute('aria-hidden', 'true');
+    const name = el('p', 'kevin-name', 'Kevin');
+    const role = el('p', 'kevin-role');
+    who.append(face, name, role);
+    const bubble = el('div', 'kevin-bubble');
+    const say = el('p', 'kevin-say');
+    say.setAttribute('aria-live', 'polite');
+    const meta = el('p', 'kevin-meta');
+    bubble.append(say, meta);
+    box.append(who, bubble);
+    out.insertAdjacentElement('afterend', box);
+
+    function render(text, ok) {
+      const lvN = levelOf(st.streak);
+      const lv = LEVELS[lvN];
+      face.textContent = ok ? '😌' : (st.streak ? lv.face : '🙂');
+      box.dataset.level = ok || !st.streak ? 'calm' : String(lvN);
+      role.textContent = ok ? 'Intern · Relieved' : `Intern · ${st.streak ? lv.mood : 'Eager'}`;
+      say.textContent = text;
+      meta.textContent = st.sorries
+        ? `Apologies so far: ${st.sorries}${st.streak ? ` · failure streak: ${st.streak}` : ''}`
+        : '';
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      const ok = !!(e.detail && e.detail.ok);
+      if (ok) {
+        st.streak = 0;
+        st.last = pick(RELIEF, st.last);
+      } else {
+        st.streak++;
+        st.sorries++;
+        st.last = pick(LEVELS[levelOf(st.streak)].lines, st.last);
+      }
+      st.ok = ok;
+      save();
+      render(st.last, ok);
+      box.classList.remove('talk');
+      void box.offsetWidth;
+      box.classList.add('talk');
+    });
+
+    render(st.last || 'Hi! I am Kevin, the intern. I have prod access. Is that normal?', st.ok);
+  })();
+  </script>
 </body>
 </html>

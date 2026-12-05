@@ -532,3 +532,32 @@ html.cosmic-armed .deploy { box-shadow: 0 9px 0 #6e0d07, 0 0 34px 6px rgba(140,1
 @media (prefers-reduced-motion: reduce) {
   .mood-ring, .mood-wrap.shift .mood-ring { animation: none; transition: none; }
 }
+/* Kevin the intern: a little character with a speech bubble */
+.kevin { display: flex; align-items: flex-start; gap: 12px; max-width: 480px; margin: 16px auto 0; text-align: left; }
+.kevin-who { flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kevin-face { display: inline-block; font-size: 40px; line-height: 1.1; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+.kevin-name { margin: 2px 0 0; font-size: 13px; font-weight: 800; color: #FFB06D; }
+.kevin-role { margin: 0; font-size: 10px; line-height: 1.2; color: #888; overflow-wrap: anywhere; }
+.kevin-bubble { position: relative; flex: 1; min-width: 0; padding: 10px 14px; border-radius: 16px; background: #f4efe4; color: #2a2118;
+  box-shadow: 0 8px 20px -10px rgba(0,0,0,.9); }
+.kevin-bubble::before { content: ""; position: absolute; left: -9px; top: 16px; border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent; border-right: 10px solid #f4efe4; }
+.kevin-say { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.kevin-meta { margin: 4px 0 0; font-size: 11px; color: #7a6a55; }
+.kevin-meta:empty { display: none; }
+.kevin[data-level="1"] .kevin-bubble { background: #fff1c9; }
+.kevin[data-level="1"] .kevin-bubble::before { border-right-color: #fff1c9; }
+.kevin[data-level="2"] .kevin-bubble { background: #ffd9cf; transform: rotate(-.8deg); }
+.kevin[data-level="2"] .kevin-bubble::before { border-right-color: #ffd9cf; }
+.kevin[data-level="3"] .kevin-bubble { background: #e7d6ff; transform: rotate(1deg); }
+.kevin[data-level="3"] .kevin-bubble::before { border-right-color: #e7d6ff; }
+.kevin[data-level="3"] .kevin-say { font-style: italic; }
+.kevin[data-level="3"] .kevin-face { animation: kevin-jitter .25s linear infinite; }
+.kevin.talk .kevin-bubble { animation: kevin-pop .4s cubic-bezier(.34,1.56,.64,1); }
+.kevin.talk:not([data-level="3"]) .kevin-face { animation: kevin-bob .5s ease-out; }
+@keyframes kevin-pop { 0% { opacity: 0; scale: .85; } 100% { opacity: 1; scale: 1; } }
+@keyframes kevin-bob { 30% { transform: translateY(-6px) rotate(-6deg); } 100% { transform: none; } }
+@keyframes kevin-jitter { 25% { transform: translateX(-1px) rotate(-3deg); } 75% { transform: translateX(1px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kevin.talk .kevin-bubble, .kevin.talk .kevin-face, .kevin[data-level="3"] .kevin-face { animation: none !important; }
+}
