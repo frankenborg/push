@@ -561,3 +561,12 @@ html.cosmic-armed .deploy { box-shadow: 0 9px 0 #6e0d07, 0 0 34px 6px rgba(140,1
 @media (prefers-reduced-motion: reduce) {
   .kevin.talk .kevin-bubble, .kevin.talk .kevin-face, .kevin[data-level="3"] .kevin-face { animation: none !important; }
 }
+/* Lunch break: 12:00–13:00 the button is out for lunch and deploys take twice as long */
+.deploy[data-lunch="1"] { position: relative; color: transparent !important; text-shadow: none !important; }
+.deploy[data-lunch="1"] > * { visibility: hidden; }
+.deploy[data-lunch="1"]::before { content: "Out for lunch 🥪"; position: absolute; inset: 0; display: grid; place-items: center;
+  padding: 0 10px; color: #fff; font: 900 22px/1.1 system-ui, sans-serif; letter-spacing: .04em; text-transform: none;
+  pointer-events: none; }
+html.monday .deploy[data-lunch="1"]::before { font-size: 27px; }
+html.retro .deploy[data-lunch="1"]::before { text-transform: uppercase; }
+@media (max-width: 360px) { .deploy[data-lunch="1"]::before { font-size: 19px; } }

@@ -2369,5 +2369,52 @@
     render(st.last || 'Hi! I am Kevin, the intern. I have prod access. Is that normal?', st.ok);
   })();
   </script>
+  <script>
+  // Lunch break: between 12:00 and 13:00 local time the DEPLOY button is "Out for lunch 🥪"
+  // and every deploy takes twice as long (doubles data-cat-ms, which game.js reads). Preview with ?lunch=1.
+  (() => {
+    const btn = document.getElementById('deploy');
+    const out = document.getElementById('excuse');
+    if (!btn) return;
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('lunch') === '1'; } catch { /* old browser */ }
+
+    const isLunch = () => force || new Date().getHours() === 12;
+    let on = false, prevLabel = null;
+
+    function apply() {
+      const now = isLunch();
+      if (now === on) return;
+      on = now;
+      document.documentElement.classList.toggle('lunch-break', on);
+      if (on) {
+        prevLabel = btn.getAttribute('aria-label');
+        btn.dataset.lunch = '1';
+        btn.setAttribute('aria-label', 'Out for lunch: deploy to prod anyway (it takes twice as long)');
+      } else {
+        delete btn.dataset.lunch;
+        if (prevLabel === null) btn.removeAttribute('aria-label'); else btn.setAttribute('aria-label', prevLabel);
+      }
+    }
+
+    // Capture phase, registered after the other wait-changing features, so it doubles their total wait.
+    document.addEventListener('click', (e) => {
+      if (!on || btn.disabled) return;
+      if (!(e.target instanceof Element) || !e.target.closest('#deploy')) return;
+      const before = Math.max(700, Number(btn.dataset.catMs) || 0);
+      btn.dataset.catMs = String(before * 2);
+    }, true);
+
+    // After game.js has written its "Deploying…" text, mention the lunch pace.
+    btn.addEventListener('click', () => {
+      if (!on || !out || !out.classList.contains('wait')) return;
+      out.textContent = out.textContent + ' 🥪 (lunch pace: twice as slow)';
+    });
+
+    apply();
+    setInterval(apply, 30000);
+  })();
+  </script>
 </body>
 </html>
