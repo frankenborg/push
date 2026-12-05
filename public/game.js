@@ -157,6 +157,9 @@
     delete btn.dataset.catMs;
     const wizard = btn.dataset.wizard === '1';
     delete btn.dataset.wizard;
+    // Reverse psychology (set by the DO NOT DEPLOY button in index.html): triple the success odds.
+    const reverse = btn.dataset.reverse === '1';
+    delete btn.dataset.reverse;
     // Planet alignment (set by the planets card in index.html): one deploy with double success odds.
     const cosmic = btn.dataset.cosmic === '1';
     delete btn.dataset.cosmic;
@@ -179,7 +182,7 @@
       // Shop upgrades (set by shop.js) nudge the odds a little.
       const shopN = Number(btn.dataset.shop);
       const shopK = Number.isFinite(shopN) && shopN > 0 ? Math.min(1.5, shopN) : 1;
-      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK * (cosmic ? 2 : 1));
+      const rate = Math.min(0.95, (btn.dataset.decaf === '1' ? baseRate * 0.4 : baseRate) * lunar * pagerK * shopK * (cosmic ? 2 : 1) * (reverse ? 3 : 1));
       // God Mode (set by god.js): the Konami code guarantees success.
       const god = btn.dataset.god === '1';
       const ok = god || wizard || (!catStomp && Math.random() < rate);
@@ -195,7 +198,7 @@
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
       btn.disabled = false;
-      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod', wizard, cosmic } }));
+      document.dispatchEvent(new CustomEvent('cronexcuse:deploy', { detail: { ok, total: stats.total, dest: dest ? dest.id : 'prod', wizard, cosmic, reverse } }));
     }, wait);
   });
   showStats();

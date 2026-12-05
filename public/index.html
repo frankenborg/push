@@ -85,6 +85,24 @@
     .stache-fill { transition: none; }
     .deploy-stache.grow, .deploy:hover .deploy-stache, .deploy:focus-visible .deploy-stache { animation: none; }
   }
+  /* Reverse psychology: the smaller DO NOT DEPLOY button and its scolding */
+  .reverse { margin: 14px 0 0; text-align: center; }
+  .reverse-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; min-height: 44px; border-radius: 99px;
+    border: 2px dashed #ff5a4f; background: #141414; color: #ff8a80; font: 800 13px/1 system-ui, sans-serif; letter-spacing: .12em;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, background .15s; }
+  .reverse-btn:hover:not(:disabled) { background: #2a1210; transform: rotate(-1.5deg); }
+  .reverse-btn:active:not(:disabled) { transform: scale(.96); }
+  .reverse-btn:focus-visible { outline: 3px solid #FFB06D; outline-offset: 3px; }
+  .reverse-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .reverse-hint { margin: 6px 0 0; font-size: 11px; color: #777; font-style: italic; }
+  .reverse-scold { min-height: 1.3em; margin: 8px auto 0; max-width: 420px; font-size: 14px; font-weight: 700; color: #ff8a80; }
+  .reverse-scold:empty { display: none; }
+  .reverse-scold.wag { animation: reverse-wag .5s ease-in-out; }
+  @keyframes reverse-wag { 0%, 100% { transform: none; } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .reverse-btn { transition: none; }
+    .reverse-scold.wag { animation: none; }
+  }
   </style>
   <script src="april.js"></script>
 </head>
@@ -2958,6 +2976,85 @@
 
     render();
     attach(true);
+  })();
+  </script>
+  <script>
+  // Reverse psychology: a smaller "DO NOT DEPLOY" button. It deploys anyway, with much better odds
+  // (game.js reads data-reverse), but the app scolds you. Count saved in localStorage (cronexcuse.reverse).
+  (() => {
+    const KEY = 'cronexcuse.reverse';
+    const btn = document.getElementById('deploy');
+    const out = document.getElementById('excuse');
+    if (!btn || !out) return;
+
+    let n = 0;
+    try { n = Math.max(0, Math.floor(Number(localStorage.getItem(KEY)) || 0)); } catch { /* private mode */ }
+    const save = () => { try { localStorage.setItem(KEY, String(n)); } catch { /* private mode */ } };
+    const pick = (l) => l[Math.floor(Math.random() * l.length)];
+
+    const OK = [
+      'It worked. That is not the point. The button said DO NOT.',
+      'Deployed successfully. I am not proud of you. I am disappointed AND impressed.',
+      'Green. Fine. But we will be talking about this in your 1:1.',
+      'You ignored a clear instruction and were rewarded. This is how villains are made.',
+      'Success. Somewhere, a change advisory board just fainted.',
+      'It shipped. Do not let this go to your head. It already has, hasn\u2019t it.',
+    ];
+    const BAD = [
+      'You were told. You had ONE instruction.',
+      'What part of "DO NOT" was unclear? The DO or the NOT?',
+      'Even reverse psychology could not save you. Go to your room.',
+      'I said do not. Prod said do not. Now prod is not.',
+      'Outage. I would say "I told you so", but the button literally did.',
+    ];
+    const STERN = [
+      '(Disobedience #N. HR has been cc\u2019d.)',
+      '(Disobedience #N. Your rubber duck is no longer speaking to you.)',
+      '(Disobedience #N. This is going on your permanent record.)',
+      '(Disobedience #N. We expected better. We expected nothing, actually, and still.)',
+    ];
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('div', 'reverse');
+    const rb = el('button', 'reverse-btn', '🚫 DO NOT DEPLOY');
+    rb.type = 'button';
+    rb.setAttribute('aria-label', 'Do not deploy. (It deploys anyway, with much better odds, but you will be scolded.)');
+    const hint = el('p', 'reverse-hint', 'Seriously. Do not press this.');
+    hint.setAttribute('aria-hidden', 'true');
+    const scold = el('p', 'reverse-scold');
+    scold.setAttribute('role', 'status');
+    box.append(rb, hint, scold);
+    out.insertAdjacentElement('beforebegin', box);
+
+    function say(t) {
+      scold.textContent = t;
+      scold.classList.remove('wag');
+      void scold.offsetWidth;
+      scold.classList.add('wag');
+    }
+
+    rb.addEventListener('click', () => {
+      if (btn.disabled) { say('A deploy is already running. Not doing it is going great, by the way.'); return; }
+      btn.dataset.reverse = '1';
+      say(pick(['Hey! What did the label say?', 'Stop. STOP. Oh no, you did it.', 'Absolutely not. …Deploying.']));
+      btn.click();
+      // If something stopped the deploy from starting, do not leave the flag behind.
+      if (!btn.disabled) delete btn.dataset.reverse;
+    });
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      const d = e.detail || {};
+      if (!d.reverse) return;
+      n++;
+      save();
+      let t = pick(d.ok ? OK : BAD);
+      if (n >= 3) t += ' ' + pick(STERN).replace('#N', '#' + n);
+      say('🫵 ' + t);
+    });
+
+    const sync = () => { rb.disabled = btn.disabled; };
+    new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+    sync();
   })();
   </script>
 </body>
