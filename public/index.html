@@ -145,6 +145,138 @@
   <script src="remix.js"></script>
   <script src="voice.js"></script>
   <script>
+  // Developer weather station: three tiny gauges (caffeine, panic, technical debt) that react to each deploy.
+  // Levels saved in localStorage (cronexcuse.weather). Only cosmetic: does not change deploy odds.
+  (() => {
+    const KEY = 'cronexcuse.weather';
+    const stats = document.querySelector('.stats');
+    if (!stats || !stats.parentNode) return;
+
+    const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+    const st = { caffeine: 40, panic: 10, debt: 5, refactors: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        ['caffeine', 'panic', 'debt'].forEach((k) => { if (typeof s[k] === 'number' && isFinite(s[k])) st[k] = clamp(s[k]); });
+        if (typeof s.refactors === 'number' && s.refactors >= 0) st.refactors = Math.floor(s.refactors);
+      }
+    } catch { /* clear skies */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    const GAUGES = [
+      { id: 'caffeine', icon: '☕', name: 'Caffeine', color: '#c58a4e',
+        words: ['Decaf zombie', 'Sipping', 'Buzzing', 'Vibrating', 'Can hear colours'] },
+      { id: 'panic', icon: '😱', name: 'Panic', color: '#ff5a4f',
+        words: ['Zen', 'Mild sweat', 'Sweating', 'Screaming', 'Full meltdown'] },
+      { id: 'debt', icon: '🧾', name: 'Tech debt', color: '#FFB06D',
+        words: ['Pristine', 'A few TODOs', 'Spaghetti', 'Load-bearing hacks', 'Bankrupt'] },
+    ];
+    const word = (g, v) => g.words[Math.min(g.words.length - 1, Math.floor(v / 20))];
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('section', 'wx');
+    box.setAttribute('aria-label', 'Developer weather station');
+    const head = el('p', 'wx-head', '🌦️ Developer weather station');
+    const row = el('div', 'wx-row');
+    const refs = {};
+    GAUGES.forEach((g) => {
+      const cell = el('div', 'wx-gauge');
+      cell.setAttribute('role', 'meter');
+      cell.setAttribute('aria-valuemin', '0');
+      cell.setAttribute('aria-valuemax', '100');
+      cell.style.setProperty('--c', g.color);
+      const dial = el('div', 'wx-dial');
+      dial.setAttribute('aria-hidden', 'true');
+      dial.append(el('span', 'wx-arc'), el('span', 'wx-needle'), el('span', 'wx-icon', g.icon));
+      const name = el('p', 'wx-name', g.name);
+      name.setAttribute('aria-hidden', 'true');
+      const val = el('p', 'wx-val');
+      val.setAttribute('aria-hidden', 'true');
+      cell.append(dial, name, val);
+      row.append(cell);
+      refs[g.id] = { cell, val };
+    });
+    const forecast = el('p', 'wx-forecast');
+    forecast.setAttribute('aria-live', 'polite');
+    const refactor = el('button', 'wx-btn', '🧹 Refactor');
+    refactor.type = 'button';
+    refactor.setAttribute('aria-label', 'Refactor: lowers technical debt, raises panic a little');
+    box.append(head, row, forecast, refactor);
+    stats.parentNode.insertBefore(box, stats);
+
+    function outlook() {
+      const c = st.caffeine, p = st.panic, d = st.debt;
+      if (p >= 80 && d >= 80) return '🌪️ Category 5 incident. Seek shelter under your desk.';
+      if (p >= 80) return '⛈️ Thunderstorms of panic. Pager lightning likely.';
+      if (d >= 80) return '🌫️ Thick fog of legacy code. Visibility: one TODO.';
+      if (c >= 85) return '⚡ Caffeine heatwave. Typing speed exceeds thinking speed.';
+      if (c <= 10) return '🥶 Cold front: no coffee detected. Productivity frozen.';
+      if (p <= 20 && d <= 30) return '☀️ Clear skies. Suspiciously clear.';
+      if (p >= 50) return '🌧️ Scattered outages with a chance of blame.';
+      return '⛅ Partly cloudy with a chance of rollback.';
+    }
+
+    function render(changed, keepForecast) {
+      GAUGES.forEach((g) => {
+        const r = refs[g.id];
+        const v = st[g.id];
+        r.cell.style.setProperty('--v', String(v));
+        r.cell.classList.toggle('hot', v >= 80);
+        r.val.textContent = `${v}% · ${word(g, v)}`;
+        r.cell.setAttribute('aria-valuenow', String(v));
+        r.cell.setAttribute('aria-label', `${g.name}: ${v}%, ${word(g, v)}`);
+        if (changed && changed.includes(g.id)) {
+          r.cell.classList.remove('bump');
+          void r.cell.offsetWidth;
+          r.cell.classList.add('bump');
+        }
+      });
+      if (!keepForecast) forecast.textContent = outlook();
+      refactor.disabled = st.debt <= 0;
+    }
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      const ok = !!(e.detail && e.detail.ok);
+      if (ok) {
+        st.panic = clamp(st.panic - rnd(15, 30));
+        st.caffeine = clamp(st.caffeine - rnd(3, 8));
+        st.debt = clamp(st.debt + rnd(1, 4));
+      } else {
+        st.panic = clamp(st.panic + rnd(12, 25));
+        st.caffeine = clamp(st.caffeine + rnd(6, 14));
+        st.debt = clamp(st.debt + rnd(4, 10));
+      }
+      save();
+      render(['caffeine', 'panic', 'debt']);
+    });
+
+    refactor.addEventListener('click', () => {
+      if (st.debt <= 0) return;
+      st.debt = clamp(st.debt - 30);
+      st.panic = clamp(st.panic + 8);
+      st.refactors++;
+      save();
+      render(['debt', 'panic'], true);
+      forecast.textContent = `🧹 Refactor #${st.refactors}: debt paid down. Everything is renamed. Nobody can find anything.`;
+    });
+
+    // Panic cools slowly while nobody deploys; caffeine wears off even slower.
+    let tick = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      tick++;
+      let changed = false;
+      if (st.panic > 0) { st.panic = clamp(st.panic - 1); changed = true; }
+      if (tick % 3 === 0 && st.caffeine > 0) { st.caffeine = clamp(st.caffeine - 1); changed = true; }
+      if (changed) { save(); render(null, true); }
+    }, 10000);
+
+    render();
+  })();
+  </script>
+  <script>
   // Morse code mode: when on, the excuse is also shown in Morse code below it, and a telegraph key
   // lets you tap DEPLOY in Morse (short tap = dot, hold = dash) to press the big button.
   // Choice saved in localStorage (cronexcuse.morse).
