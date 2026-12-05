@@ -64,6 +64,28 @@
   <link rel="stylesheet" href="voice.css">
   <link rel="stylesheet" href="franken.css">
   <link rel="stylesheet" href="april.css">
+  <style>
+  /* The button gets a mustache: progress card and the mustache itself */
+  .stache { margin: 30px 0 0; padding: 16px 16px 18px; border-radius: 18px; background: #141414; border: 1px solid #262626; text-align: center; }
+  .stache-head { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB06D; }
+  .stache-stage { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #ddd; }
+  .stache-track { position: relative; height: 14px; border-radius: 99px; background: #222; border: 1px solid #2e2e2e; overflow: hidden; }
+  .stache-fill { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #5a3a26, #8a5a3a, #FFB06D); transition: width .5s ease-out; }
+  .stache-count { margin: 8px 0 0; font-size: 13px; color: #999; }
+  .stache-msg { min-height: 1.3em; margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #FFB06D; }
+  .stache.done { border-color: #8a5a3a; background: linear-gradient(180deg, #24170f, #141414); }
+  .deploy-stache { position: absolute; left: 50%; bottom: 8%; width: 42%; max-width: 160px; transform: translateX(-50%);
+    pointer-events: none; z-index: 2; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); transform-origin: 50% 40%; }
+  .deploy-stache svg { display: block; width: 100%; height: auto; }
+  .deploy-stache.grow { animation: stache-grow 1.2s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes stache-grow { 0% { transform: translateX(-50%) scale(0); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+  .deploy:hover .deploy-stache, .deploy:focus-visible .deploy-stache { animation: stache-twirl .9s ease-in-out; }
+  @keyframes stache-twirl { 0%, 100% { transform: translateX(-50%) rotate(0deg); } 30% { transform: translateX(-50%) rotate(-6deg); } 65% { transform: translateX(-50%) rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .stache-fill { transition: none; }
+    .deploy-stache.grow, .deploy:hover .deploy-stache, .deploy:focus-visible .deploy-stache { animation: none; }
+  }
+  </style>
   <script src="april.js"></script>
 </head>
 <body>
@@ -2822,6 +2844,120 @@
     });
 
     render();
+  })();
+  </script>
+  <script>
+  // The button gets a mustache: after 1000 total deploys, DEPLOY TO PROD permanently grows a distinguished mustache.
+  // Progress shown in a card. Unlock saved in localStorage (cronexcuse.mustache). Preview with ?mustache=1.
+  (() => {
+    const KEY = 'cronexcuse.mustache';
+    const GOAL = 1000;
+    const btn = document.getElementById('deploy');
+    const stats = document.querySelector('.stats');
+    if (!btn || !stats || !stats.parentNode) return;
+
+    let force = false;
+    try { force = new URLSearchParams(location.search).get('mustache') === '1'; } catch { /* old browser */ }
+
+    const readTotal = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem('cronexcuse.stats') || '{}');
+        if (s && typeof s.total === 'number' && s.total >= 0) return Math.floor(s.total);
+      } catch { /* no stats */ }
+      return 0;
+    };
+
+    const st = { grown: false, at: 0 };
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') { st.grown = !!s.grown; if (typeof s.at === 'number') st.at = s.at; }
+    } catch { /* clean-shaven */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
+
+    let total = readTotal();
+    if (!st.grown && total >= GOAL) { st.grown = true; st.at = Date.now(); save(); }
+
+    const STAGES = [
+      [0.1, '🙂 Clean-shaven'],
+      [0.25, '🫥 Peach fuzz'],
+      [0.5, '🧔‍♂️ Five o\u2019clock shadow (it is always 16:59)'],
+      [0.75, '🐛 Questionable lip caterpillar'],
+      [1, '🥸 Almost distinguished'],
+    ];
+    const stageOf = (p) => { for (const [lim, t] of STAGES) if (p < lim) return t; return '🎩 Distinguished. Permanently.'; };
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+    const box = el('section', 'stache');
+    box.setAttribute('aria-label', 'Mustache growth progress');
+    const head = el('p', 'stache-head', '🥸 Mustache growth');
+    const stage = el('p', 'stache-stage');
+    const track = el('div', 'stache-track');
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', 'Deploys until the button grows a mustache');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', String(GOAL));
+    const fill = el('span', 'stache-fill');
+    track.append(fill);
+    const count = el('p', 'stache-count');
+    const msg = el('p', 'stache-msg');
+    msg.setAttribute('role', 'status');
+    box.append(head, stage, track, count, msg);
+    stats.parentNode.insertBefore(box, stats);
+
+    // The mustache itself (static drawing, no user data).
+    const stache = el('span', 'deploy-stache');
+    stache.setAttribute('aria-hidden', 'true');
+    stache.innerHTML = '<svg viewBox="0 0 100 26" focusable="false">'
+      + '<path d="M50 9C44 1 34 1 26 7C18 13 10 15 4 9C2 7 0 9 2 12C8 23 24 23 34 17C42 13 47 13 50 15C53 13 58 13 66 17C76 23 92 23 98 12C100 9 98 7 96 9C90 15 82 13 74 7C66 1 56 1 50 9Z" fill="#2a1a12" stroke="#120a06" stroke-width="1.2"/>'
+      + '<path d="M30 9C36 6 42 7 47 11M70 9C64 6 58 7 53 11" fill="none" stroke="#5a3a26" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</svg>';
+
+    function attach(animate) {
+      if (!(st.grown || force)) return;
+      if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative';
+      if (stache.parentNode !== btn) btn.append(stache);
+      btn.classList.add('has-stache');
+      if (animate) { stache.classList.remove('grow'); void stache.offsetWidth; stache.classList.add('grow'); }
+    }
+    // Other features may rewrite the button text; keep the mustache on.
+    new MutationObserver(() => { if ((st.grown || force) && stache.parentNode !== btn) attach(false); })
+      .observe(btn, { childList: true });
+
+    function render() {
+      const grown = st.grown || force;
+      const n = Math.min(total, GOAL);
+      const p = grown ? 1 : n / GOAL;
+      fill.style.width = (p * 100).toFixed(1) + '%';
+      track.setAttribute('aria-valuenow', String(grown ? GOAL : n));
+      stage.textContent = stageOf(p);
+      box.classList.toggle('done', grown);
+      if (grown) {
+        count.textContent = st.grown
+          ? `Grown on ${new Date(st.at || Date.now()).toLocaleDateString()} after ${GOAL} deploys. It is not coming off.`
+          : 'Preview: this is what awaits you at 1000 deploys.';
+        track.setAttribute('aria-valuetext', 'Mustache fully grown');
+      } else {
+        const left = GOAL - n;
+        count.textContent = `${n}/${GOAL} deploys · ${left} more until the button grows a distinguished mustache`;
+        track.setAttribute('aria-valuetext', `${n} of ${GOAL} deploys`);
+      }
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      total = e.detail && typeof e.detail.total === 'number' ? Math.floor(e.detail.total) : total + 1;
+      if (!st.grown && total >= GOAL) {
+        st.grown = true;
+        st.at = Date.now();
+        save();
+        attach(true);
+        msg.textContent = '🥸 Deploy #' + total + '! The button has grown a distinguished mustache. Permanently. Ship with dignity.';
+      }
+      render();
+    });
+
+    render();
+    attach(true);
   })();
   </script>
 </body>
