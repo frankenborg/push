@@ -46,6 +46,24 @@
     '🎭 A rollback! A rollback! My kingdom for a rollback!',
   ];
   const BARD_RATE = 0.2;
+  // Interpretive dance excuses: the outage, performed as modern dance.
+  const DANCE = [
+    '💃 The database performs a slow, mournful pirouette, then lies down.',
+    '💃 DNS waltzes gracefully towards the wrong address and bows to an empty room.',
+    '💃 The cron job tangos alone at 3 a.m., then again at 3:01, then forever.',
+    '💃 The load balancer leaps between servers, lands on one, and refuses to get up.',
+    '💃 The cache does the moonwalk: it looks like it moves forward, but serves yesterday.',
+    '💃 The API trembles, reaches for the sky, and returns a 500 in the form of a sigh.',
+    '💃 The intern performs a joyful solo titled "rm -rf". The audience weeps.',
+    '💃 A memory leak slowly fills the stage like rising fog. The dancers are not seen again.',
+    '💃 The microservices form a circle, hold hands, and wait on each other forever.',
+    '💃 The server spins, faster, faster, then gently collapses into a kernel panic.',
+    '💃 Prod performs "Ode to Friday 16:59": two minutes of silence, then flames.',
+    '💃 The rollback enters stage left, looks around, and quietly leaves stage left.',
+    '💃 The firewall stands perfectly still, arms crossed, for the entire performance.',
+    '💃 The queue dances a conga line that never ends. Nobody reaches the front.',
+  ];
+  const DANCE_RATE = 0.15;
   // Excuses from the future: incident reports filed in the year 3024.
   const FUTURE = [
     'The quantum cache collapsed into a superposition of 200 and 500.',
@@ -113,7 +131,7 @@
   ];
   // Shared, read-only copies of the failure excuses (used by remix.js).
   window.CronExcuseLists = Object.freeze({
-    bad: BAD.slice(), haiku: HAIKU.slice(), bard: BARD.slice(), future: FUTURE.slice(),
+    bad: BAD.slice(), haiku: HAIKU.slice(), bard: BARD.slice(), future: FUTURE.slice(), dance: DANCE.slice(),
     cat: CAT.slice(), ghost: GHOST_BAD.slice(),
   });
   const SUCCESS_RATE = 0.3;
@@ -168,8 +186,8 @@
       out.className = 'excuse ' + (ok ? 'ok' : 'bad');
       const roll = Math.random();
       const ghost = btn.dataset.ghost === '1';
-      const list = wizard ? WIZARD : god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : BAD);
-      const fromFuture = list === BAD && Math.random() < FUTURE_RATE / (1 - HAIKU_RATE - BARD_RATE);
+      const list = wizard ? WIZARD : god ? GODLY : catStomp ? CAT : ghost ? (ok ? GHOST_GOOD : GHOST_BAD) : custom ? (ok ? custom.good : custom.bad) : ok ? GOOD : (roll < HAIKU_RATE ? HAIKU : roll < HAIKU_RATE + BARD_RATE ? BARD : roll < HAIKU_RATE + BARD_RATE + DANCE_RATE ? DANCE : BAD);
+      const fromFuture = list === BAD && Math.random() < FUTURE_RATE / (1 - HAIKU_RATE - BARD_RATE - DANCE_RATE);
       out.textContent = (fromFuture ? future() : pick(list)) + (stats.total > 5 ? ` (deploy #${stats.total})` : '');
       if (!ok) { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
       showStats();
