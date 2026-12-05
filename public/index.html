@@ -2692,5 +2692,137 @@
     if (friday && !st.muted) setTimeout(() => { if (bubble.hidden && !st.muted) offer(); }, force ? 1200 : 4000);
   })();
   </script>
+  <script>
+  // Volcano mode: a volcano in the background grows with each failed deploy in this browser session
+  // and erupts with orange particles at 20 failures, then calms down and grows again.
+  // Count kept in sessionStorage (cronexcuse.volcano). Preview with ?volcano=19.
+  (() => {
+    const KEY = 'cronexcuse.volcano';
+    const ERUPT = 20;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let fails = 0;
+    try {
+      const v = Number(sessionStorage.getItem(KEY));
+      if (Number.isFinite(v) && v >= 0) fails = Math.floor(v) % ERUPT;
+    } catch { /* private mode */ }
+    try {
+      const p = Number(new URLSearchParams(location.search).get('volcano'));
+      if (Number.isFinite(p) && p > 0) fails = Math.min(ERUPT - 1, Math.floor(p));
+    } catch { /* old browser */ }
+    const save = () => { try { sessionStorage.setItem(KEY, String(fails)); } catch { /* private mode */ } };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'volcano';
+    wrap.setAttribute('aria-hidden', 'true');
+    // Static drawing only (no user data).
+    wrap.innerHTML = '<svg viewBox="0 0 200 120" focusable="false">'
+      + '<defs><linearGradient id="volcano-rock" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#4a2a22"/><stop offset="1" stop-color="#1a1210"/></linearGradient>'
+      + '<radialGradient id="volcano-heat" cx=".5" cy=".5" r=".5">'
+      + '<stop offset="0" stop-color="#ffb06d"/><stop offset=".5" stop-color="#ff5a1f" stop-opacity=".6"/>'
+      + '<stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>'
+      + '<g class="volcano-smoke" fill="#6b5f5a"><circle cx="96" cy="14" r="8"/><circle cx="106" cy="10" r="6"/><circle cx="100" cy="18" r="5"/></g>'
+      + '<ellipse class="volcano-glow" cx="100" cy="26" rx="34" ry="18" fill="url(#volcano-heat)"/>'
+      + '<path d="M0 120 L72 30 Q100 22 128 30 L200 120 Z" fill="url(#volcano-rock)"/>'
+      + '<path d="M80 30 Q100 36 120 30 Q100 26 80 30 Z" fill="#ff6a1f"/>'
+      + '<g class="volcano-lava" fill="#ff7a1a">'
+      + '<path d="M86 31 q-4 14 -10 24 q-3 8 -9 14 q6 -2 10 -10 q5 -12 12 -27 Z"/>'
+      + '<path d="M108 32 q3 18 12 30 q6 10 14 18 q-10 -3 -16 -14 q-8 -14 -13 -34 Z"/>'
+      + '<path d="M97 33 q-1 16 1 30 q1 -14 4 -30 Z"/></g>'
+      + '</svg>';
+    // Outside <body>, so the failure shake does not move the volcano.
+    document.documentElement.append(wrap);
+
+    const live = document.createElement('p');
+    live.className = 'volcano-live';
+    live.setAttribute('role', 'status');
+    document.documentElement.append(live);
+
+    function render() {
+      const h = Math.min(fails, ERUPT) / ERUPT;
+      wrap.style.setProperty('--vh', h.toFixed(3));
+      wrap.style.setProperty('--vs', (0.3 + 0.7 * h).toFixed(3));
+      wrap.classList.toggle('hot', fails >= ERUPT - 3);
+    }
+
+    function rumble() {
+      wrap.classList.remove('rumble');
+      void wrap.offsetWidth;
+      wrap.classList.add('rumble');
+    }
+
+    const COLORS = ['#ff5a1f', '#ff7a1a', '#ff9a3c', '#ffb06d', '#ffd27a', '#e8400c'];
+    function sparks() {
+      const r = wrap.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height * (28 / 120);
+      const vh = window.innerHeight || 600;
+      const layer = document.createElement('div');
+      layer.className = 'volcano-sparks';
+      layer.setAttribute('aria-hidden', 'true');
+      document.documentElement.append(layer);
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement('i');
+        const size = 4 + Math.random() * 10;
+        const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+        p.style.width = p.style.height = size.toFixed(1) + 'px';
+        p.style.background = c;
+        p.style.boxShadow = `0 0 ${Math.round(size)}px ${c}`;
+        layer.append(p);
+        if (typeof p.animate !== 'function') continue;
+        const x0 = cx - size / 2, y0 = cy - size / 2;
+        const dx = (Math.random() - 0.5) * Math.max(r.width, 300) * 1.6;
+        const up = vh * (0.35 + Math.random() * 0.5);
+        p.animate([
+          { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
+          { transform: `translate(${x0 + dx * 0.6}px, ${y0 - up}px) scale(1.1)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${x0 + dx}px, ${y0 - up * 0.4}px) scale(.8)`, opacity: 0.9, offset: 0.7 },
+          { transform: `translate(${x0 + dx * 1.2}px, ${y0 + 40}px) scale(.4)`, opacity: 0 },
+        ], { duration: 1600 + Math.random() * 1400, delay: Math.random() * 500,
+          easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' });
+      }
+      setTimeout(() => layer.remove(), 3700);
+    }
+
+    function erupt() {
+      wrap.classList.add('erupting');
+      const flash = document.createElement('div');
+      flash.className = 'volcano-flash';
+      flash.setAttribute('aria-hidden', 'true');
+      document.documentElement.append(flash);
+      setTimeout(() => flash.remove(), 2500);
+      const toast = document.createElement('div');
+      toast.className = 'volcano-toast';
+      toast.setAttribute('aria-hidden', 'true');
+      const small = document.createElement('small');
+      small.textContent = `${ERUPT} outages in one session. Prod is now molten.`;
+      toast.append('🌋 ERUPTION!', small);
+      document.documentElement.append(toast);
+      setTimeout(() => toast.remove(), 3300);
+      if (!calm.matches) sparks();
+      live.textContent = `🌋 The volcano erupted after ${ERUPT} failed deploys this session! Lava everywhere. It calms down and starts growing again.`;
+      setTimeout(() => {
+        wrap.classList.remove('erupting');
+        fails = 0;
+        save();
+        render();
+      }, 2600);
+    }
+
+    document.addEventListener('cronexcuse:deploy', (e) => {
+      if (e.detail && e.detail.ok) return;
+      if (fails >= ERUPT) return;
+      fails++;
+      save();
+      render();
+      if (!calm.matches) rumble();
+      if (fails >= ERUPT) erupt();
+      else if (fails === ERUPT - 3) live.textContent = '🌋 The volcano is rumbling. Three more outages and it blows.';
+    });
+
+    render();
+  })();
+  </script>
 </body>
 </html>
