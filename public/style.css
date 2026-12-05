@@ -570,3 +570,14 @@ html.cosmic-armed .deploy { box-shadow: 0 9px 0 #6e0d07, 0 0 34px 6px rgba(140,1
 html.monday .deploy[data-lunch="1"]::before { font-size: 27px; }
 html.retro .deploy[data-lunch="1"]::before { text-transform: uppercase; }
 @media (max-width: 360px) { .deploy[data-lunch="1"]::before { font-size: 19px; } }
+/* Shareable deploy card: copy stats + last excuse for team chat */
+.share { margin: 18px 0 0; }
+.share-btn { padding: 11px 22px; min-height: 44px; border: 0; border-radius: 99px; background: linear-gradient(90deg, #FF7369, #FFB06D);
+  color: #111; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .03em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.share-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.share-msg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; font-weight: 600; color: #6ee7a0; }
+.share-msg.err { color: #ff8a80; }
+.share-text { display: block; width: 100%; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid #333;
+  background: #141414; color: #eee; font: 500 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+.share-text[hidden] { display: none; }
+.share-text:focus-visible { outline: 3px solid #FFB06D; outline-offset: 2px; }

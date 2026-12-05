@@ -2416,5 +2416,124 @@
     setInterval(apply, 30000);
   })();
   </script>
+  <script>
+  // Shareable deploy card: a "Share" button that copies a text summary of your stats and last excuse,
+  // plus a link to the app, ready to paste into a team chat. Last excuse kept in localStorage (cronexcuse.share).
+  (() => {
+    const KEY = 'cronexcuse.share';
+    const SITE = 'https://push.franken.live/';
+    const stats = document.querySelector('.stats');
+    const out = document.getElementById('excuse');
+    if (!stats || !stats.parentNode) return;
+
+    let last = '';
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s.last === 'string') last = s.last.slice(0, 300);
+    } catch { /* nothing shared yet */ }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ last })); } catch { /* private mode */ } };
+
+    const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const currentExcuse = () => {
+      if (out && (out.classList.contains('ok') || out.classList.contains('bad'))) {
+        const t = clean(out.textContent);
+        if (t) return t;
+      }
+      return last;
+    };
+
+    // Capture the excuse after other effects (typewriter etc.) had time to finish.
+    document.addEventListener('cronexcuse:deploy', () => {
+      setTimeout(() => {
+        const t = currentExcuse();
+        if (t) { last = t; save(); }
+      }, 4000);
+    });
+
+    function readStats() {
+      const s = { total: 0, ok: 0, bad: 0 };
+      try {
+        const v = JSON.parse(localStorage.getItem('cronexcuse.stats') || '{}');
+        ['total', 'ok', 'bad'].forEach((k) => { if (v && typeof v[k] === 'number' && v[k] >= 0) s[k] = Math.floor(v[k]); });
+      } catch { /* fresh start */ }
+      return s;
+    }
+
+    function streak() {
+      try {
+        const v = JSON.parse(localStorage.getItem('cronexcuse.kevin') || 'null');
+        if (v && typeof v.streak === 'number' && v.streak > 0) return Math.floor(v.streak);
+      } catch { /* no intern */ }
+      return 0;
+    }
+
+    function card() {
+      const s = readStats();
+      const up = s.total ? Math.round((s.ok / s.total) * 100) : 100;
+      const verdict = !s.total ? 'Has not deployed yet. Suspiciously cautious.'
+        : up >= 70 ? 'Somehow still employed.'
+        : up >= 30 ? 'The pager knows my name.'
+        : 'Prod fears me. So does everyone else.';
+      const lines = [
+        '🚀 CRON.EXCUSE deploy report',
+        `Deploys: ${s.total} · Survived: ${s.ok} · Outages: ${s.bad} · Uptime: ${up}%`,
+      ];
+      const st = streak();
+      if (st > 1) lines.push(`Current failure streak: ${st} 🔥`);
+      const ex = currentExcuse();
+      if (ex) lines.push(`Last excuse: ${ex}`);
+      lines.push(verdict);
+      lines.push(`Ship it yourself: ${SITE}`);
+      return lines.join('\n');
+    }
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const box = el('section', 'share');
+    box.setAttribute('aria-label', 'Share your deploy card');
+    const btn = el('button', 'share-btn', '📋 Share deploy card');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Copy a summary of your stats and last excuse, with a link, to paste into team chat');
+    const msg = el('p', 'share-msg');
+    msg.setAttribute('role', 'status');
+    const area = el('textarea', 'share-text');
+    area.readOnly = true;
+    area.rows = 6;
+    area.hidden = true;
+    area.setAttribute('aria-label', 'Your deploy card text');
+    box.append(btn, msg, area);
+    stats.insertAdjacentElement('afterend', box);
+
+    let timer = 0;
+    function say(t, err) {
+      clearTimeout(timer);
+      msg.textContent = t;
+      msg.classList.toggle('err', !!err);
+      timer = setTimeout(() => { msg.textContent = ''; }, 4000);
+    }
+
+    function fallbackCopy(text) {
+      area.value = text;
+      area.hidden = false;
+      area.focus();
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      return ok;
+    }
+
+    btn.addEventListener('click', async () => {
+      const text = card();
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+        await navigator.clipboard.writeText(text);
+        area.hidden = true;
+        say('Copied! Paste it into team chat and await the incident review. 📟');
+      } catch {
+        if (fallbackCopy(text)) say('Copied! Paste it into team chat. 📟');
+        else { clearTimeout(timer); msg.classList.add('err'); msg.textContent = 'Could not copy automatically. Select the text below and copy it by hand.'; }
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
